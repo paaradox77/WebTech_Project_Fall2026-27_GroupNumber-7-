@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Registration | SkillBridge BD</title>
+    <link rel="icon" href="../Images/logo.png" type="image/png">
+
+    <link rel="stylesheet" href="../Design/Admin.css">
+    
+    <script src="../JS/Common.js" defer></script>
+    <script src="JS/AdminCommon.js" defer></script>
+    <script src="JS/AdminRegistration.js" defer></script>
+
+</head>
+
+<body class="admin">
+    <div class="admin-app">
+        <aside class="admin-sidebar">
+
+            <a class="admin-brand" href="../index.html">
+                <span class="admin-brand-mark">SB</span>
+                <span class="admin-brand-text">
+
+                    <strong>SkillBridge</strong>
+                    <small>Admin Control</small>
+                </span>
+            </a>
+
+            <nav class="admin-nav" aria-label="Admin navigation">
+
+                <p class="admin-nav-label">Workspace</p>
+
+                <a href="AdminLogin.html"><span class="nav-icon">01</span> Login</a>
+                <a href="AdminRegistration.html" class="active" aria-current="page"><span class="nav-icon">02</span> Registration</a>
+                <a href="AddStaff.html"><span class="nav-icon">03</span> Add Staff</a>
+                <a href="ManageDepartment.html"><span class="nav-icon">04</span> Manage Department</a>
+                <a href="GenerateReport.html"><span class="nav-icon">05</span> Generate Report</a>
+
+            </nav>
+
+            <div class="admin-sidebar-footer">
+
+                <p>Classroom demo build</p>
+                <a href="../index.html">&larr; Back to public site</a>
+
+            </div>
+        </aside>
+
+        <div class="admin-main">
+            <header class="admin-topbar">
+
+                <div>
+                    <p class="admin-kicker">Admin / Registration</p>
+
+                    <h1>Create an administrator profile</h1>
+                    <p class="admin-sub">Set a role, grant permissions and confirm the demo security checks.</p>
+                </div>
+                <span class="admin-chip">Simulated</span>
+            </header>
+
+            <main class="admin-content">
+                <div class="admin-grid two">
+
+                    <section class="admin-card">
+
+                        <div class="admin-card-head">
+
+                            <div>
+                                <h2>Administrator details</h2>
+                                <p>Fields marked <span aria-hidden="true">*</span> are required. No password is stored.</p>
+                            </div>
+                        </div>
+
+                        <form id="adminRegistrationForm" onsubmit="return validateAdminForm()" onreset="resetAdminForm()" novalidate>
+                            <div class="admin-section">
+
+                                <p class="admin-section-title">Identity</p>
+
+                                <div class="admin-form-grid">
+                                    <div class="form-field">
+
+                                        <label for="fullName">Full Name <span aria-hidden="true">*</span></label>
+                                        <input type="text" id="fullName" name="fullName" autocomplete="name"
+                                               placeholder="e.g. Ayesha Rahman" aria-describedby="fullNameError">
+                                        <small class="field-error" id="fullNameError" hidden></small>
+                                    </div>
+
+                                    <div class="form-field">
+
+                                        <label for="email">Official Email <span aria-hidden="true">*</span></label>
+                                        <input type="email" id="email" name="email" autocomplete="email"
+                                               placeholder="e.g. ayesha@skillbridge.bd" aria-describedby="emailError">
+                                        <small class="field-error" id="emailError" hidden></small>
+                                    </div>
+
+                                    <div class="form-field">
+
+                                        <label for="adminId">Admin ID <span aria-hidden="true">*</span></label>
+                                        <input type="text" id="adminId" name="adminId" placeholder="e.g. ADM-1234"
+                                               autocomplete="off" aria-describedby="adminIdError">
+                                        <small class="field-error" id="adminIdError" hidden></small>
+                                    </div>
+
+                                    <div class="form-field">
+
+                                        <label for="adminRole">Admin Role <span aria-hidden="true">*</span></label>
+                                        <select id="adminRole" name="adminRole" aria-describedby="adminRoleError">
+
+                                            <option value="">Choose a role</option>
+                                            <option value="Platform Admin">Platform Admin</option>
+                                            <option value="Operations Admin">Operations Admin</option>
+                                            <option value="Trust and Safety Admin">Trust and Safety Admin</option>
+                                        </select>
+                                        <small class="field-error" id="adminRoleError" hidden></small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="admin-section">
+                                <p class="admin-section-title">Permissions</p>
+                                <div class="form-field">
+
+
+                                    <label>What can this administrator manage? <span aria-hidden="true">*</span></label>
+                                    <div class="choice-list admin-choice-group" id="permissionsGroup" role="group" aria-describedby="permissionsError">
+
+                                        <label class="choice"><input type="checkbox" name="permissions" value="Freelancers"> Freelancers</label>
+                                        <label class="choice"><input type="checkbox" name="permissions" value="Clients"> Clients</label>
+                                        <label class="choice"><input type="checkbox" name="permissions" value="Projects"> Projects</label>
+                                        <label class="choice"><input type="checkbox" name="permissions" value="Payments"> Payments</label>
+                                        <label class="choice"><input type="checkbox" name="permissions" value="Disputes"> Disputes</label>
+                                        <label class="choice"><input type="checkbox" name="permissions" value="Reports"> Reports</label>
+                                    </div>
+
+                                    <small class="field-error" id="permissionsError" hidden></small>
+                                </div>
+                            </div>
+
+                            <div class="admin-section">
+                                <p class="admin-section-title">Account security</p>
+
+                                <div class="admin-form-grid">
+                                    <div class="form-field">
+
+                                        <label for="password">Demo Password <span aria-hidden="true">*</span></label>
+                                        <input type="password" id="password" name="password" autocomplete="new-password"
+                                               placeholder="At least 8 characters" aria-describedby="passwordHelp passwordError">
+                                        <small class="hint" id="passwordHelp">Use uppercase, lowercase and a number.</small>
+
+                                        <small class="field-error" id="passwordError" hidden></small>
+
+                                    </div>
+
+                                    <div class="form-field">
+
+                                        <label for="confirmPassword">Confirm Demo Password <span aria-hidden="true">*</span></label>
+                                        <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password"
+                                               placeholder="Re-enter the password" aria-describedby="confirmPasswordError">
+                                        <small class="field-error" id="confirmPasswordError" hidden></small>
+                                    </div>
+                                </div>
+
+                                <div class="form-field">
+
+                                    <label class="choice"><input type="checkbox" id="showPasswords" onchange="toggleAdminPasswords()"> Show passwords</label>
+                                </div>
+
+                                <div class="form-field">
+                                    <label class="choice" for="terms">
+
+                                        <input type="checkbox" id="terms" name="terms">
+                                        I understand this is a classroom demo and no real credentials are stored. <span aria-hidden="true">*</span>
+                                    </label>
+                                    <small class="field-error" id="termsError" hidden></small>
+                                </div>
+                            </div>
+
+                            <div class="admin-section">
+
+                                <p class="admin-section-title">Security check</p>
+                                <div class="form-field">
+
+                                    <label for="captchaAnswer">Solve the CAPTCHA <span aria-hidden="true">*</span></label>
+                                    <div class="captcha-box">
+
+                                        <p class="captcha-question" id="captchaQuestion" aria-live="polite">Loading question&hellip;</p>
+                                        <input type="number" id="captchaAnswer" name="captchaAnswer" inputmode="numeric"
+                                               placeholder="Answer" min="2" max="18" step="1" aria-describedby="captchaError">
+                                        <button type="button" class="admin-secondary-btn" id="newCaptchaButton" onclick="makeCaptcha()">New question</button>
+
+                                    </div>
+                                    <small class="field-error" id="captchaError" hidden></small>
+                                </div>
+                            </div>
+
+                            <div class="admin-actions">
+
+                                <button type="submit" class="admin-primary-btn">Create Admin Account</button>
+                                <button type="reset" class="admin-secondary-btn">Clear Form</button>
+
+                            </div>
+
+                            <p id="registrationResult" class="result-box" role="status" aria-live="polite" hidden></p>
+                        </form>
+                    </section>
+
+                    <aside class="admin-card admin-aside">
+
+                        <p class="admin-section-title">Registration rules</p>
+                        <ul class="admin-feature-list">
+
+                            <li>Admin ID must follow the ADM-1234 pattern.</li>
+                            <li>All fields are checked in the browser only.</li>
+                            <li>Select at least one permission.</li>
+                            <li>Password needs uppercase, lowercase and a number.</li>
+                            <li>The math CAPTCHA must be answered correctly.</li>
+
+                        </ul>
+
+                        <div class="admin-divider"></div>
+
+                        <div class="admin-note" style="margin:0;">
+
+                            <strong>Note:</strong> real administrator accounts would be created only by an
+                            authorized platform owner. This page is a frontend demonstration.
+                        </div>
+
+                        <p class="admin-footnote">
+                            Already registered? <a href="AdminLogin.html">Go to Admin Login</a>.
+                        </p>
+                    </aside>
+                </div>
+            </main>
+
+            <footer class="admin-footer">SkillBridge BD &middot; Admin Module &middot; Frontend demonstration only</footer>
+        </div>
+    </div>
+</body>
+</html>

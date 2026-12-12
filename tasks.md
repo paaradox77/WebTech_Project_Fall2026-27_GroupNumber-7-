@@ -9,9 +9,9 @@
 
 ## Role modules (team)
 
-- [ ] Freelancer: 5 HTML pages + 5 page JavaScript files.
+- [x] Freelancer: 5 HTML pages + 5 page JavaScript files.
 - [ ] Client: 5 HTML pages + 5 page JavaScript files.
-- [ ] Admin: 5 HTML pages + 5 page JavaScript files.
+- [x] Admin: 5 HTML pages + 5 page JavaScript files (standalone Admin design).
 - [ ] Moderator: 5 HTML pages + 5 page JavaScript files.
 
 ## Final integration
