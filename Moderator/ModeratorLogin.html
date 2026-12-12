@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en-US">
+    <head>
+        <meta charset="UTF-8">
+        <title>SkillBridge BD </title>
+        <link rel="stylesheet" href="../Design/Moderator.css">
+        <script src="../JS/Moderator.js"></script>
+    </head>
+
+    <body>
+
+        <!-- Page 1 : Moderator Login -->
+        <div class="layout" id="LoginPage">
+
+            <div class="picture">
+                <img src="onelink.jpg" id="LoginImage" alt="">
+            </div>
+
+            <div class="panel">
+                <h1>SkillBridge BD </h1>
+                <p id="LoginMessage"> </p>
+
+                <form action="ReviewReports.html" onsubmit="return collect_login()">
+                    <table>
+                        <tr>
+                            <td> <label for="LoginId"> Moderator ID: </label> </td>
+                        </tr>
+                        <tr>
+                            <td> <input type="text" id="LoginId" for="LoginId" placeholder="Example: MOD-1234">
+                            <p id="LoginIdError"> </p> </td>
+                        </tr>
+                        <tr>
+                            <td> <label for="LoginPassword"> Password: </label> </td>
+                        </tr>
+                        <tr>
+                            <td> <input type="password" id="LoginPassword" for="LoginPassword">
+                            <p id="LoginPasswordError"> </p> </td>
+                        </tr>
+                    </table>
+
+                    <div id="LoginButtons">
+                        <input type="submit" id="LoginSubmit" for="LoginSubmit" value="Log In">
+                        <a href="ModeratorRegistration.html" id="LoginToRegister">Register</a>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+
+    </body>
+</html>

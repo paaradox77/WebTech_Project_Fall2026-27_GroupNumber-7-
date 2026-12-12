@@ -1,8 +1,10 @@
 console.log("Connected");
 
-let officialDomain = "@onelink.com";
+
+let officialDomain = "@sbd.com";
+
 let moderators = [
-    { id: "MOD-1001", password: "mod12345" }
+    { id: "MOD-1234", password: "123456" }
 ];
 
 let reports = [
@@ -26,58 +28,49 @@ let payments = [
     { id: "TX-1004", orderId: "ORD-2004", client: "Farhana Yasmin", freelancer: "Imran Hasan", amount: 1200, status: "Failed", refund: 1200 }
 ];
 
-function showPage(PageName)
+
+
+function findById(List, Id)
 {
-    document.getElementById("LoginPage").style.display = "none";
-    document.getElementById("RegisterPage").style.display = "none";
-    document.getElementById("ReviewPages").style.display = "none";
-    document.getElementById("ReportsSection").style.display = "none";
-    document.getElementById("DisputesSection").style.display = "none";
-    document.getElementById("PaymentsSection").style.display = "none";
-
-     document.getElementById("BtnReports").style.fontSize = "15px";
-    document.getElementById("BtnDisputes").style.fontSize = "15px";
-    document.getElementById("BtnPayments").style.fontSize = "15px";
-
-    if(PageName === "Login")
+    let Position = -1;
+    for(let i = 0; i < List.length; i++)
     {
-        document.getElementById("LoginPage").style.display = "flex";
-    }
-    else if(PageName === "Register")
-    {
-        document.getElementById("RegisterPage").style.display = "flex";
-    }
-    else
-    {
-        document.getElementById("ReviewPages").style.display = "flex";
-
-         if(PageName === "Reports")
+        if(List[i].id === Id)
         {
-            document.getElementById("ReportsSection").style.display = "block";
-            document.getElementById("BtnReports").style.fontSize = "18px";
-        }
-        else if(PageName === "Disputes")
-        {
-            document.getElementById("DisputesSection").style.display = "block";
-            document.getElementById("BtnDisputes").style.fontSize = "18px";
-        }
-        else if(PageName === "Payments")
-        {
-            document.getElementById("PaymentsSection").style.display = "block";
-            document.getElementById("BtnPayments").style.fontSize = "18px";
+            Position = i;
+            break;
         }
     }
+    return Position;
 }
 
-function logOut()
+function isModeratorId(Id)
 {
-    document.getElementById("LoginId").value = "";
-    document.getElementById("LoginPassword").value = "";
-    document.getElementById("LoginMessage").innerHTML = "";
-    showPage("Login");
+    let Expression = /^MOD-[0-9][0-9][0-9][0-9]$/;
+    return Expression.test(Id);
 }
 
-//Login
+function isEmail(Email)
+{
+    let Expression = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return Expression.test(Email);
+}
+
+function isUrl(Url)
+{
+    if(Url.indexOf("http://") !== 0 && Url.indexOf("https://") !== 0)
+    {
+        return false;
+    }
+    if(Url.indexOf(".") === -1 || Url.indexOf(" ") !== -1)
+    {
+        return false;
+    }
+    return true;
+}
+
+
+// Moderator Login
 function validateLoginId()
 {
     let LoginId = document.getElementById("LoginId").value.trim();
@@ -145,17 +138,18 @@ function collect_login()
     {
         document.getElementById("LoginPassword").value = "";
         Message.innerHTML = "";
-        showPage("Reports");
+        return true;          
     }
     else
     {
         Message.innerHTML = "Login failed, please check the red messages below";
         Message.style.color = "red";
     }
-    return false;
+    return false;            
 }
 
-//Registration
+
+// Moderator Registration
 function validateRegName()
 {
     let Name = document.getElementById("RegName").value.trim();
@@ -265,29 +259,22 @@ function collect_registration()
         let RegId = document.getElementById("RegId").value.trim();
         let Password = document.getElementById("RegPassword").value;
 
-         if(findById(moderators, RegId) !== -1)
+        if(findById(moderators, RegId) !== -1)
         {
             document.getElementById("RegIdError").innerHTML = "This Moderator ID is already registered";
             return false;
         }
 
-         moderators.push({ id: RegId, password: Password });
-          document.getElementById("RegName").value = "";
-        document.getElementById("RegEmail").value = "";
-        document.getElementById("RegId").value = "";
-        document.getElementById("RegPassword").value = "";
-        document.getElementById("RegConfirm").value = "";
-         document.getElementById("LoginId").value = RegId;
-        document.getElementById("LoginPassword").value = "";
-        let Message = document.getElementById("LoginMessage");
-        Message.innerHTML = "Registration saved. Log in with " + RegId;
-        Message.style.color = "green";
-        showPage("Login");
+        moderators.push({ id: RegId, password: Password });
+
+        return true;          
     }
-    return false;
+    return false;            
 }
 
-//Review Report
+
+// Review Reports
+
 function showReport()
 {
     let ReportId = document.getElementById("ReportId").value;
@@ -384,7 +371,8 @@ function collect_report()
     {
         let ReportId = document.getElementById("ReportId").value;
         let Decision = document.getElementById("ReportDecision").value;
- let Status = "Reviewed";
+
+        let Status = "Reviewed";
         if(Decision === "Escalate to Admin")
         {
             Status = "Escalated";
@@ -412,7 +400,8 @@ function clearReport()
     document.getElementById("ReportMessage").innerHTML = "";
 }
 
-//Disputes
+
+// Manage Disputes
 
 function showOrder()
 {
@@ -585,7 +574,9 @@ function clearDispute()
     document.getElementById("DisputeMessage").innerHTML = "";
 }
 
-//Payments
+
+
+// Review Payments
 
 function showTransaction()
 {
@@ -611,7 +602,6 @@ function showTransaction()
         document.getElementById("RefundAmount").value = payments[Position].refund;
     }
 }
-
 function validateTransactionId()
 {
     let TransactionId = document.getElementById("TransactionId").value;
@@ -712,7 +702,8 @@ function collect_payment()
     {
         let TransactionId = document.getElementById("TransactionId").value;
         let Decision = document.getElementById("PaymentDecision").value;
- let Status = "Reviewed";
+
+        let Status = "Reviewed";
         if(Decision === "Escalate to Admin")
         {
             Status = "Escalated";
@@ -740,5 +731,3 @@ function clearPayment()
     document.getElementById("PaymentNotesError").innerHTML = "";
     document.getElementById("PaymentMessage").innerHTML = "";
 }
-
-

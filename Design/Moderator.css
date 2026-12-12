@@ -18,6 +18,9 @@ p{
     min-height: 22px;
 }
 
+
+/*every page file shows its own page*/
+
 .layout{
     max-width: 1150px;
     min-height: 88vh;
@@ -29,24 +32,27 @@ p{
 }
 
 #RegisterPage{
-    display: none;
+    display: flex;
 }
 
 #ReviewPages{
-    display: none;
+    display: flex;
 }
 
 #ReportsSection{
-    display: none;
+    display: block;
 }
 
 #DisputesSection{
-    display: none;
+    display: block;
 }
 
 #PaymentsSection{
-    display: none;
+    display: block;
 }
+
+
+/*Login and Registration pages */
 
 .picture{
     width: 52%;
@@ -165,6 +171,7 @@ p{
     margin: 130px 0 0 0;
 }
 
+
 #LoginSubmit{
     padding: 14px 28px;
     margin: 0 110px 10px 0;  
@@ -178,6 +185,8 @@ p{
 }
 
 #LoginToRegister{
+    display: inline-block;
+    text-decoration: none;
     padding: 14px 28px;
     margin: 0 0 0 40px;
     border: none;
@@ -202,6 +211,8 @@ p{
 }
 
 #RegisterToLogin{
+    display: inline-block;
+    text-decoration: none;
     padding: 14px 28px;
     margin: 0;
     border: none;
@@ -214,6 +225,7 @@ p{
 }
 
 #BtnReports{
+    text-decoration: none;
     display: block;
     width: 60%;
     margin: 0 auto 30px auto;
@@ -229,6 +241,7 @@ p{
 }
 
 #BtnDisputes{
+    text-decoration: none;
     display: block;
     width: 60%;
     margin: 0 auto 30px auto;
@@ -244,6 +257,7 @@ p{
 }
 
 #BtnPayments{
+    text-decoration: none;
     display: block;
     width: 60%;
     margin: 0 auto 30px auto;
@@ -259,6 +273,7 @@ p{
 }
 
 #BtnLogout{
+    text-decoration: none;
     display: block;
     width: 60%;
     margin: 100px auto 0 auto;
@@ -350,6 +365,9 @@ p{
     font-weight: bold;
     cursor: pointer;
 }
+
+
+/* Review pages */
 
 .sidebar{
     width: 31%;
