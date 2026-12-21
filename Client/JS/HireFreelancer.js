@@ -1,7 +1,6 @@
 "use strict";
 
-// Phase 4: DOM + form validation + arrays/objects + browser LocalStorage.
-// All hiring is a classroom simulation; no real contracts are created.
+
 var hireForm = document.getElementById("hireForm");
 var hireProject = document.getElementById("hireProject");
 var hireFreelancer = document.getElementById("hireFreelancer");
@@ -14,12 +13,8 @@ var projectInfo = document.getElementById("selectedProjectInfo");
 var freelancerInfo = document.getElementById("selectedFreelancerInfo");
 var proposalInfo = document.getElementById("relatedProposalInfo");
 var myHiresList = document.getElementById("myHiresList");
-var hireLoginNotice = document.getElementById("hireLoginNotice");
-var hireProjectNotice = document.getElementById("hireProjectNotice");
-var hireSignedIn = document.getElementById("hireSignedIn");
 var hireFields = [hireProject, hireFreelancer, agreedPrice, deliveryDeadline];
 
-// Match the session format saved by ClientLogin.js ("Remember Me" on/off).
 function currentHireClient() {
     var session = readStorage("sb_client_session", null);
     if (!session) {
@@ -63,7 +58,6 @@ function chosenFreelancer() {
     }) || null;
 }
 
-// A freelancer may have submitted a proposal for a project. Show it if available.
 function matchingProposal() {
     var proposals = readStorage("sb_proposals", []);
     if (!Array.isArray(proposals)) return null;
@@ -94,7 +88,7 @@ function fillHireOptions() {
         });
     }
     openProjects.forEach(function (project) {
-        addSelectOption(hireProject, project.id, project.title + " (" + project.id + ")");
+        addSelectOption(hireProject, project.id, project.title);
     });
     hireFreelancers().forEach(function (person) {
         if (person.status !== "Suspended" && person.status !== "Inactive") {
@@ -103,10 +97,6 @@ function fillHireOptions() {
     });
     hireProject.value = openProjects.some(function (p) { return p.id === previousProject; }) ? previousProject : "";
     hireFreelancer.value = chosenFreelancerOptionExists(previousFreelancer) ? previousFreelancer : "";
-    hireLoginNotice.hidden = Boolean(client);
-    hireSignedIn.hidden = !client;
-    if (client) hireSignedIn.textContent = "Hiring as: " + client.name;
-    hireProjectNotice.hidden = !client || openProjects.length > 0;
     confirmHireButton.disabled = !client || openProjects.length === 0;
     updateHireDetails();
 }
@@ -125,9 +115,10 @@ function updateHireDetails() {
     freelancerInfo.hidden = !freelancer;
     proposalInfo.hidden = true;
     if (project) {
-        projectInfo.textContent = "Project: " + project.title + " | Budget: BDT " +
-            Number(project.minBudget).toLocaleString("en-BD") + "–" +
-            Number(project.maxBudget).toLocaleString("en-BD") + " | Deadline: " + project.deadline;
+        var projectBudget = project.budget != null ? "BDT " + Number(project.budget).toLocaleString("en-BD") :
+            "BDT " + Number(project.minBudget).toLocaleString("en-BD") + "–" +
+            Number(project.maxBudget).toLocaleString("en-BD");
+        projectInfo.textContent = "Project: " + project.title + " | Budget: " + projectBudget + " | Deadline: " + project.deadline;
     }
     if (freelancer) {
         freelancerInfo.textContent = freelancer.name + " | " + (freelancer.title || "Freelancer") +
@@ -185,8 +176,7 @@ function displayMyHires() {
         var heading = document.createElement("h4");
         heading.textContent = order.projectTitle + " — " + order.freelancerName;
         var details = document.createElement("p");
-        details.textContent = "Order: " + order.id + " | BDT " +
-            Number(order.amount).toLocaleString("en-BD") + " | Delivery: " +
+        details.textContent = "BDT " + Number(order.amount).toLocaleString("en-BD") + " | Delivery: " +
             order.deliveryDeadline + " | Status: " + order.status + " | Payment: " + order.paymentStatus;
         card.appendChild(heading);
         card.appendChild(details);
@@ -222,22 +212,21 @@ hireForm.addEventListener("submit", function (event) {
     event.preventDefault();
     hireResult.hidden = true;
     var client = currentHireClient();
-    if (!client) { showToast("Please sign in before hiring.", "error"); fillHireOptions(); return; }
+    if (!client) { fillHireOptions(); return; }
     var isValid = true;
     hireFields.forEach(function (input) {
         if (!validateHireField(input)) isValid = false;
     });
     if (!validateHireAgreement()) isValid = false;
     if (!isValid) {
-        showToast("Please correct the highlighted hiring fields.", "error");
         var firstInvalid = hireForm.querySelector(".input-invalid");
         if (firstInvalid) firstInvalid.focus();
         return;
     }
     var project = chosenProject();
     var freelancer = chosenFreelancer();
-    if (!project || !freelancer) { showToast("Your selection is no longer available.", "error"); fillHireOptions(); return; }
-    // The project can only have one active demo hiring order.
+    if (!project || !freelancer) { fillHireOptions(); return; }
+
     var orders = hireOrders();
     if (orders.some(function (order) { return order.projectId === project.id && order.status !== "Cancelled"; })) {
         showError(hireProject, "This project already has a hiring order.");
@@ -263,17 +252,16 @@ hireForm.addEventListener("submit", function (event) {
     orders.push(order);
     if (!writeStorage("sb_orders", orders)) return;
 
-    // Mark the project as hired so it no longer appears among open projects.
+    
     var projects = hireProjects();
     projects.forEach(function (item) {
         if (item.id === project.id) { item.status = "Hired"; item.hiredFreelancerId = freelancer.id; }
     });
     if (!writeStorage("sb_projects", projects)) {
-        showToast("Order saved, but project status could not be updated. Please refresh.", "error");
         displayMyHires();
         return;
     }
-    // If a matching proposal exists, record that it was accepted.
+
     if (proposal) {
         var proposals = readStorage("sb_proposals", []);
         if (Array.isArray(proposals)) {
@@ -287,8 +275,7 @@ hireForm.addEventListener("submit", function (event) {
     clearHireValidation();
     fillHireOptions();
     displayMyHires();
-    showSuccess(hireResult, "Freelancer hired successfully! Demo order ID: " + order.id + ". Continue to Make Payment when ready.");
-    showToast("Freelancer hired successfully!", "success");
+    showSuccess(hireResult, "Freelancer hired successfully. Continue to Make Payment when ready.");
 });
 
 hireForm.addEventListener("reset", function () {

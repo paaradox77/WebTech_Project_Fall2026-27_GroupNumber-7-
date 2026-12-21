@@ -1,7 +1,6 @@
 "use strict";
 
-// This page reuses validation and LocalStorage helpers from JS/Common.js.
-// Demo passwords are checked but are NEVER saved in LocalStorage.
+
 
 var registrationForm = document.getElementById("registrationForm");
 var fullNameInput = document.getElementById("fullName");
@@ -10,7 +9,6 @@ var phoneInput = document.getElementById("phone");
 var companyNameInput = document.getElementById("companyName");
 var passwordInput = document.getElementById("password");
 var confirmPasswordInput = document.getElementById("confirmPassword");
-var showPasswordsCheckbox = document.getElementById("showPasswords");
 var registrationResult = document.getElementById("registrationResult");
 
 function validateField(input) {
@@ -23,14 +21,6 @@ function validateField(input) {
     } else if (input.id === "email") {
         if (!validateRequired(value)) error = "Please enter your email.";
         else if (!validateEmail(value)) error = "Enter a valid email address.";
-        else {
-            var clients = readStorage("sb_clients", []);
-            if (!Array.isArray(clients)) clients = [];
-            var duplicate = clients.some(function (client) {
-                return String(client.email || "").toLowerCase() === value.toLowerCase();
-            });
-            if (duplicate) error = "This email is already registered.";
-        }
     } else if (input.id === "phone") {
         if (!validateRequired(value)) error = "Please enter your mobile number.";
         else if (!validatePhone(value)) error = "Enter a valid Bangladesh mobile number.";
@@ -38,7 +28,7 @@ function validateField(input) {
         if (value && !validateTextLength(value, 1, 100)) error = "Company name cannot exceed 100 characters.";
     } else if (input.id === "password") {
         if (!validateRequired(input.value)) error = "Please enter a demo password.";
-        else if (!validatePassword(input.value)) error = "Use 8+ characters with uppercase, lowercase and a number.";
+        else if (input.value.length < 8) error = "Password must be at least 8 characters.";
     } else if (input.id === "confirmPassword") {
         if (!validateRequired(input.value)) error = "Please confirm your demo password.";
         else if (!validateConfirmPassword(input.value, passwordInput.value)) error = "Passwords do not match.";
@@ -63,11 +53,6 @@ fields.forEach(function (input) {
     });
 });
 
-showPasswordsCheckbox.addEventListener("change", function () {
-    passwordInput.type = showPasswordsCheckbox.checked ? "text" : "password";
-    confirmPasswordInput.type = showPasswordsCheckbox.checked ? "text" : "password";
-});
-
 registrationForm.addEventListener("submit", function (event) {
     event.preventDefault();
     registrationResult.hidden = true;
@@ -78,7 +63,6 @@ registrationForm.addEventListener("submit", function (event) {
     });
 
     if (!formIsValid) {
-        showToast("Please fix the highlighted fields.", "error");
         var firstInvalid = registrationForm.querySelector(".input-invalid");
         if (firstInvalid) firstInvalid.focus();
         return;
@@ -87,16 +71,7 @@ registrationForm.addEventListener("submit", function (event) {
     var clients = readStorage("sb_clients", []);
     if (!Array.isArray(clients)) clients = [];
 
-    // Check again immediately before saving to avoid duplicate email submissions.
     var email = emailInput.value.trim().toLowerCase();
-    var alreadyExists = clients.some(function (client) {
-        return String(client.email || "").toLowerCase() === email;
-    });
-    if (alreadyExists) {
-        showError(emailInput, "This email is already registered.");
-        emailInput.focus();
-        return;
-    }
 
     var client = {
         id: "CLI-" + String(Date.now()),
@@ -122,8 +97,7 @@ registrationForm.addEventListener("submit", function (event) {
     passwordInput.type = "password";
     confirmPasswordInput.type = "password";
 
-    showSuccess(registrationResult, "Client registration successful! Your demo profile was saved. You may now open Client Login.");
-    showToast("Client account created successfully!", "success");
+    registrationResult.hidden = true;
 });
 
 registrationForm.addEventListener("reset", function () {
