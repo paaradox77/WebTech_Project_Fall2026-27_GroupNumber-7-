@@ -1,11 +1,87 @@
 <?php
 session_start();
 require_once __DIR__ . "/../Model/db.php";
-require_once __DIR__ . "/../Model/activity.php";
 
 if (!isset($_SESSION["freelancer_id"])) {
     header("Location: FreelancerLogin.php");
     exit;
+}
+
+function validateServiceTitle(string $title): string
+{
+    if (strlen($title) < 10 || strlen($title) > 100) {
+        return "Service title must be between 10 and 100 characters.";
+    }
+    return "";
+}
+
+function validateServiceCategory(string $category, array $allowed): string
+{
+    if (!in_array($category, $allowed, true)) {
+        return "Please select a valid category.";
+    }
+    return "";
+}
+
+function validateServiceDescription(string $description): string
+{
+    if (strlen($description) < 100) {
+        return "Description must be at least 100 characters.";
+    }
+    return "";
+}
+
+function validateServicePrice(string $price): string
+{
+    if ($price === "" || !is_numeric($price) || (float) $price <= 0) {
+        return "Price must be greater than 0.";
+    }
+    return "";
+}
+
+function validateDeliveryTime(string $days): string
+{
+    if ($days === "" || !ctype_digit($days) || (int) $days < 1 || (int) $days > 90) {
+        return "Delivery time must be between 1 and 90 days.";
+    }
+    return "";
+}
+
+function validateServiceImage(?array $file, ?string &$savedPath): string
+{
+    $savedPath = null;
+    if ($file === null || ($file["error"] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return "";
+    }
+    if ($file["error"] !== UPLOAD_ERR_OK || !is_uploaded_file($file["tmp_name"])) {
+        return "Error uploading image.";
+    }
+    if ($file["size"] > 2 * 1024 * 1024) {
+        return "Image size must not exceed 2 MB.";
+    }
+
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mime = $finfo->file($file["tmp_name"]);
+    $allowedMimes = [
+        "image/jpeg" => "jpg",
+        "image/png" => "png",
+        "image/webp" => "webp",
+    ];
+    if (!isset($allowedMimes[$mime])) {
+        return "Only JPG, PNG, and WEBP images are allowed.";
+    }
+
+    $uploadDir = __DIR__ . "/../storage/uploads/";
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0750, true);
+    }
+    $newName = bin2hex(random_bytes(16)) . "." . $allowedMimes[$mime];
+    if (!move_uploaded_file($file["tmp_name"], $uploadDir . $newName)) {
+        return "Failed to save uploaded image.";
+    }
+
+    $savedPath = "storage/uploads/" . $newName;
+    return "";
 }
 
 $title = "";
@@ -31,56 +107,15 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
     $price = trim($_POST["price"] ?? "");
     $deliveryTime = trim($_POST["deliveryTime"] ?? "");
 
-    if (strlen($title) < 10 || strlen($title) > 100) {
-        $titleErr = "Service title must be between 10 and 100 characters.";
-    }
-
-    if (!in_array($category, $allowedCategories, true)) {
-        $catErr = "Please select a valid category.";
-    }
-
-    if (strlen($description) < 100) {
-        $descErr = "Description must be at least 100 characters.";
-    }
-
-    if ($price === "" || !is_numeric($price) || (float) $price <= 0) {
-        $priceErr = "Price must be greater than 0.";
-    }
-
-    if ($deliveryTime === "" || !ctype_digit($deliveryTime) || (int) $deliveryTime < 1 || (int) $deliveryTime > 90) {
-        $timeErr = "Delivery time must be between 1 and 90 days.";
-    }
+    $titleErr = validateServiceTitle($title);
+    $catErr = validateServiceCategory($category, $allowedCategories);
+    $descErr = validateServiceDescription($description);
+    $priceErr = validateServicePrice($price);
+    $timeErr = validateDeliveryTime($deliveryTime);
 
     $savedImagePath = null;
-    if (isset($_FILES["imageFile"]) && ($_FILES["imageFile"]["error"] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-        $file = $_FILES["imageFile"];
-        if ($file["error"] !== UPLOAD_ERR_OK || !is_uploaded_file($file["tmp_name"])) {
-            $imgErr = "Error uploading image.";
-        } elseif ($file["size"] > 2 * 1024 * 1024) {
-            $imgErr = "Image size must not exceed 2 MB.";
-        } else {
-            $finfo = new finfo(FILEINFO_MIME_TYPE);
-            $mime = $finfo->file($file["tmp_name"]);
-            $allowedMimes = [
-                "image/jpeg" => "jpg",
-                "image/png" => "png",
-                "image/webp" => "webp",
-            ];
-            if (!isset($allowedMimes[$mime])) {
-                $imgErr = "Only JPG, PNG, and WEBP images are allowed.";
-            } else {
-                $uploadDir = __DIR__ . "/../storage/uploads/";
-                if (!is_dir($uploadDir)) {
-                    mkdir($uploadDir, 0750, true);
-                }
-                $newName = bin2hex(random_bytes(16)) . "." . $allowedMimes[$mime];
-                if (move_uploaded_file($file["tmp_name"], $uploadDir . $newName)) {
-                    $savedImagePath = "storage/uploads/" . $newName;
-                } else {
-                    $imgErr = "Failed to save uploaded image.";
-                }
-            }
-        }
+    if ($titleErr === "" && $catErr === "" && $descErr === "" && $priceErr === "" && $timeErr === "") {
+        $imgErr = validateServiceImage($_FILES["imageFile"] ?? null, $savedImagePath);
     }
 
     if ($titleErr === "" && $catErr === "" && $descErr === "" && $priceErr === "" && $timeErr === "" && $imgErr === "") {
@@ -96,14 +131,6 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
         );
 
         if ($ok) {
-            appendFreelancerActivity([
-                "event" => "service_created",
-                "freelancer_id" => (int) $_SESSION["freelancer_id"],
-                "title" => $title,
-                "category" => $category,
-                "image_path" => $savedImagePath,
-                "timestamp" => date(DATE_ATOM),
-            ]);
             $successMsg = "Service published successfully!";
             $title = $category = $description = $price = $deliveryTime = "";
         } else {
