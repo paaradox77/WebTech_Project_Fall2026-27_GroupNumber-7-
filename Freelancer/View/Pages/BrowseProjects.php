@@ -21,7 +21,7 @@ include "../../Controller/BrowseProjectsController.php";
     </nav>
 
     <div class="container container-wide">
-        <p class="page-kicker">Freelancer Portal</p>
+        <p class="page-kicker">Freelancer Portal · <?php echo htmlspecialchars($_SESSION["freelancer_name"] . " (" . $_SESSION["freelancer_code"] . ")"); ?></p>
         <h2>Browse Available Projects</h2>
 
         <form id="filterForm" method="get" action="" onsubmit="filterProjectsAjax(event)">
@@ -71,28 +71,7 @@ include "../../Controller/BrowseProjectsController.php";
         <hr class="section-divider">
         <h3>Matching Projects</h3>
         <div id="projectsResults">
-            <?php if (empty($projects)): ?>
-                <p class="empty-state">No projects found matching your criteria.</p>
-            <?php else: ?>
-                <table class="projects-table">
-                    <tr>
-                        <th>Title</th>
-                        <th>Category</th>
-                        <th>Budget (BDT)</th>
-                        <th>Deadline</th>
-                        <th>Action</th>
-                    </tr>
-                    <?php foreach ($projects as $project): ?>
-                        <tr>
-                            <td><?php echo htmlspecialchars($project["title"]); ?></td>
-                            <td><?php echo htmlspecialchars($project["category"]); ?></td>
-                            <td><?php echo htmlspecialchars($project["min_budget"] . " - " . $project["max_budget"]); ?></td>
-                            <td><?php echo htmlspecialchars($project["deadline"]); ?></td>
-                            <td><a class="apply-link" href="SubmitProposal.php?projectId=<?php echo (int) $project["id"]; ?>">Apply</a></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </table>
-            <?php endif; ?>
+            <?php echo renderProjectsHtml($projects); ?>
         </div>
     </div>
 
