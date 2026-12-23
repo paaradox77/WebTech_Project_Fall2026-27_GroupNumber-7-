@@ -38,7 +38,7 @@ include "../../Controller/ModeratorLoginController.php";
                             <p id="LoginPasswordError"> <?php echo $LoginPasswordError ?> </p> </td>
                         </tr>
                         <tr>
-                            <td> <input type="checkbox" id="Remember" name="Remember" <?php if($Remember) echo "checked" ?>> <label for="Remember"> Remember my username </label> </td>
+                            <td> <input type="checkbox" id="Remember" name="Remember" <?php if($Remember) echo "checked" ?>> <label for="Remember"> Remember Moderator-ID </label> </td>
                         </tr>
                     </table>
 
