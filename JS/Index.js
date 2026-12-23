@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", function () {
             var destinations = {
                 freelancer: "Freelancer/View/Pages/FreelancerLogin.php",
                 client: "Client/ClientLogin.html",
-                admin: "Admin/AdminLogin.html"
+                admin: "Admin/View/Pages/AdminLogin.php"
             };
             if (destinations[role]) {
                 window.location.href = destinations[role];

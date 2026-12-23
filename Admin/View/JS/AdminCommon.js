@@ -1,21 +1,28 @@
 console.log("AdminCommon.js Connected");
 
 // Shared validation helpers for the Admin pages.
-// This is a validation-only classroom project. Nothing is saved or submitted.
 
-let captchaAnswer = 0;
 let adminResultId = "resultBox";
 
-// ---------- simple math captcha ----------
+// ---------- server math captcha ----------
 function makeCaptcha()
 {
-    let first = Math.floor(Math.random() * 9) + 1;
-    let second = Math.floor(Math.random() * 9) + 1;
-    captchaAnswer = first + second;
+    let question = document.getElementById("captchaQuestion");
+    let answer = document.getElementById("captchaAnswer");
+    let xhttp = new XMLHttpRequest();
 
-    document.getElementById("captchaQuestion").innerHTML = "What is " + first + " + " + second + " ?";
-    document.getElementById("captchaAnswer").value = "";
-    clearError("captchaError");
+    xhttp.onreadystatechange = function()
+    {
+        if (this.readyState == 4 && this.status == 200)
+        {
+            question.innerHTML = this.responseText;
+            answer.value = "";
+            clearError("captchaError");
+        }
+    };
+    xhttp.open("POST", window.location.pathname, false);
+    xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhttp.send("newCaptcha=1");
 }
 
 function validateCaptcha()
@@ -27,12 +34,12 @@ function validateCaptcha()
         showError("captchaError", "Please answer the security question");
         return false;
     }
-    if (Number(value) !== captchaAnswer)
+    if (!/^[0-9]+$/.test(value))
     {
-        showError("captchaError", "Wrong answer. A new question has been given, please try again");
-        makeCaptcha();
+        showError("captchaError", "Enter a valid CAPTCHA answer");
         return false;
     }
+
     clearError("captchaError");
     return true;
 }
@@ -127,7 +134,7 @@ function showResult(success, message)
     }
     else
     {
-        result.className = "result-box error";
+        result.className = "result-box failed";
         result.innerHTML = "Please fix the errors above and try again.";
     }
 
