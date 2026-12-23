@@ -110,18 +110,13 @@ function validateAddStaffForm()
     let isValid = validRole && validName && validEmail && validPhone && validDepartment &&
                   validEmployment && validDate && validSalary;
 
-    if (isValid)
-    {
-        let name = safeText(document.getElementById("staffName").value.trim());
-        let role = getRadioValue("staffRole");
-        showResult(true, role + " " + name + " passed all validation checks!");
-    }
-    else
+    if (!isValid)
     {
         showResult(false);
+        return false;
     }
 
-    return false;   // validation-only project: no server yet
+    return true;
 }
 
 // Called by onreset: clear all errors
