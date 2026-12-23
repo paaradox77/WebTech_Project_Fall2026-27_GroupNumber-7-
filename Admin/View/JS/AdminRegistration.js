@@ -26,7 +26,7 @@ function validateAdminRole()
 
 function validatePermissions()
 {
-    return validateCheckbox("permissions", "permissionsError", "permission", 1);
+    return validateCheckbox("permissions[]", "permissionsError", "permission", 1);
 }
 
 function validateRegistrationPassword()
@@ -73,17 +73,13 @@ function validateAdminForm()
                   validPermission && validPassword && validConfirm && validTerms &&
                   validCaptcha;
 
-    if (isValid)
-    {
-        let name = safeText(document.getElementById("fullName").value.trim());
-        showResult(true, "Admin " + name + " passed all validation checks!");
-    }
-    else
+    if (!isValid)
     {
         showResult(false);
+        return false;
     }
 
-    return false;   // validation-only project: no server yet
+    return true;
 }
 
 function toggleAdminPasswords()
