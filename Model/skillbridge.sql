@@ -1,3 +1,27 @@
+-- =====================================================================
+-- SkillBridge BD - Database schema and seed data
+-- ---------------------------------------------------------------------
+-- Database : skillbridge_bd
+-- Engine   : MySQL 8+ / MariaDB 10.4+ (InnoDB, utf8mb4)
+--
+-- HOW TO IMPORT (XAMPP):
+--   1. Start Apache + MySQL from the XAMPP control panel.
+--   2. Open http://localhost/phpmyadmin
+--   3. Import this file (Model/skillbridge.sql). It creates the database
+--      skillbridge_bd, every table and the demo data below.
+--      (Command line alternative:  mysql -u root < Model/skillbridge.sql )
+--
+-- DEMO ACCOUNTS (every seeded account uses the password: Password123)
+--   Role        Login ID    Email
+--   Admin       ADM-1234    admin@skillbridge.bd
+--   Moderator   MOD-1234    moderator@skillbridge.bd
+--   Freelancer  FRE-1001    rahim@example.com     (also FRE-1002 / FRE-1003 / FRE-1004)
+--   Client      CLI-1001    nadia@example.com     (also CLI-1002 / CLI-1003 / CLI-1004)
+--
+--   Passwords are stored as bcrypt hashes produced by PHP
+--   password_hash($password, PASSWORD_DEFAULT).
+-- =====================================================================
+
 CREATE DATABASE IF NOT EXISTS skillbridge_bd
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
@@ -445,16 +469,16 @@ INSERT INTO departments (id, name, description, status) VALUES
     (4, 'Finance', 'Reviews payment issues and financial reporting.', 'active');
 
 INSERT INTO users (id, username, role, name, email, phone, password, status, created_at) VALUES
-    (1, 'ADM-1234', 'admin', 'Ayesha Rahman', 'admin@skillbridge.bd', '01710000001', '$2y$10$IFxNUAHJwHFP65abmBxRye3sdNjJ0QWGKLLpjB1tKHS.lrhh4p5jC', 'active', '2026-01-05 09:00:00'),
-    (2, 'MOD-1234', 'moderator', 'Tanvir Hasan', 'moderator@skillbridge.bd', '01710000002', '$2y$10$IFxNUAHJwHFP65abmBxRye3sdNjJ0QWGKLLpjB1tKHS.lrhh4p5jC', 'active', '2026-03-01 09:00:00'),
-    (3, 'FRE-1001', 'freelancer', 'Rahim Ahmed', 'rahim@example.com', '01712345678', '$2y$10$IFxNUAHJwHFP65abmBxRye3sdNjJ0QWGKLLpjB1tKHS.lrhh4p5jC', 'active', '2026-11-01 10:00:00'),
-    (4, 'FRE-1002', 'freelancer', 'Nusrat Jahan', 'nusrat@example.com', '01812345678', '$2y$10$IFxNUAHJwHFP65abmBxRye3sdNjJ0QWGKLLpjB1tKHS.lrhh4p5jC', 'active', '2026-11-02 10:00:00'),
-    (5, 'CLI-1001', 'client', 'Nadia Islam', 'nadia@example.com', '01720000001', '$2y$10$IFxNUAHJwHFP65abmBxRye3sdNjJ0QWGKLLpjB1tKHS.lrhh4p5jC', 'active', '2026-11-03 10:00:00'),
-    (6, 'CLI-1002', 'client', 'Karim Hossain', 'karim@example.com', '01720000002', '$2y$10$IFxNUAHJwHFP65abmBxRye3sdNjJ0QWGKLLpjB1tKHS.lrhh4p5jC', 'active', '2026-11-04 10:00:00'),
-    (7, 'FRE-1003', 'freelancer', 'Sadia Rahman', 'sadia@example.com', '01730000003', '$2y$10$IFxNUAHJwHFP65abmBxRye3sdNjJ0QWGKLLpjB1tKHS.lrhh4p5jC', 'active', '2026-11-05 10:00:00'),
-    (8, 'FRE-1004', 'freelancer', 'Imran Hasan', 'imran@example.com', '01730000004', '$2y$10$IFxNUAHJwHFP65abmBxRye3sdNjJ0QWGKLLpjB1tKHS.lrhh4p5jC', 'active', '2026-11-06 10:00:00'),
-    (9, 'CLI-1003', 'client', 'Mitu Akter', 'mitu@example.com', '01740000001', '$2y$10$IFxNUAHJwHFP65abmBxRye3sdNjJ0QWGKLLpjB1tKHS.lrhh4p5jC', 'active', '2026-11-07 10:00:00'),
-    (10, 'CLI-1004', 'client', 'Farhana Yasmin', 'farhana@example.com', '01740000002', '$2y$10$IFxNUAHJwHFP65abmBxRye3sdNjJ0QWGKLLpjB1tKHS.lrhh4p5jC', 'active', '2026-11-08 10:00:00');
+    (1, 'ADM-1234', 'admin', 'Ayesha Rahman', 'admin@skillbridge.bd', '01710000001', '$2y$10$K6W4cTUUzYaLBKSyTX9RX.4xVoWm/O7Yy62Mtr5YLNVyOxVKpfrLC', 'active', '2026-01-05 09:00:00'),
+    (2, 'MOD-1234', 'moderator', 'Tanvir Hasan', 'moderator@skillbridge.bd', '01710000002', '$2y$10$K6W4cTUUzYaLBKSyTX9RX.4xVoWm/O7Yy62Mtr5YLNVyOxVKpfrLC', 'active', '2026-03-01 09:00:00'),
+    (3, 'FRE-1001', 'freelancer', 'Rahim Ahmed', 'rahim@example.com', '01712345678', '$2y$10$K6W4cTUUzYaLBKSyTX9RX.4xVoWm/O7Yy62Mtr5YLNVyOxVKpfrLC', 'active', '2026-11-01 10:00:00'),
+    (4, 'FRE-1002', 'freelancer', 'Nusrat Jahan', 'nusrat@example.com', '01812345678', '$2y$10$K6W4cTUUzYaLBKSyTX9RX.4xVoWm/O7Yy62Mtr5YLNVyOxVKpfrLC', 'active', '2026-11-02 10:00:00'),
+    (5, 'CLI-1001', 'client', 'Nadia Islam', 'nadia@example.com', '01720000001', '$2y$10$K6W4cTUUzYaLBKSyTX9RX.4xVoWm/O7Yy62Mtr5YLNVyOxVKpfrLC', 'active', '2026-11-03 10:00:00'),
+    (6, 'CLI-1002', 'client', 'Karim Hossain', 'karim@example.com', '01720000002', '$2y$10$K6W4cTUUzYaLBKSyTX9RX.4xVoWm/O7Yy62Mtr5YLNVyOxVKpfrLC', 'active', '2026-11-04 10:00:00'),
+    (7, 'FRE-1003', 'freelancer', 'Sadia Rahman', 'sadia@example.com', '01730000003', '$2y$10$K6W4cTUUzYaLBKSyTX9RX.4xVoWm/O7Yy62Mtr5YLNVyOxVKpfrLC', 'active', '2026-11-05 10:00:00'),
+    (8, 'FRE-1004', 'freelancer', 'Imran Hasan', 'imran@example.com', '01730000004', '$2y$10$K6W4cTUUzYaLBKSyTX9RX.4xVoWm/O7Yy62Mtr5YLNVyOxVKpfrLC', 'active', '2026-11-06 10:00:00'),
+    (9, 'CLI-1003', 'client', 'Mitu Akter', 'mitu@example.com', '01740000001', '$2y$10$K6W4cTUUzYaLBKSyTX9RX.4xVoWm/O7Yy62Mtr5YLNVyOxVKpfrLC', 'active', '2026-11-07 10:00:00'),
+    (10, 'CLI-1004', 'client', 'Farhana Yasmin', 'farhana@example.com', '01740000002', '$2y$10$K6W4cTUUzYaLBKSyTX9RX.4xVoWm/O7Yy62Mtr5YLNVyOxVKpfrLC', 'active', '2026-11-08 10:00:00');
 
 INSERT INTO freelancer_profiles (user_id, date_of_birth, professional_title, bio) VALUES
     (3, '1996-05-14', 'Full-Stack Web Developer', 'Builds responsive business websites and web applications.'),

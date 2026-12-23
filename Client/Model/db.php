@@ -4,7 +4,7 @@ require_once __DIR__ . "/../../Model/db.php";
 // Model: the only file that contains SQL. Every query uses a prepared statement.
 class Database
 {
-    private $conn;
+    private mysqli $conn;
 
     public function __construct()
     {
@@ -13,7 +13,7 @@ class Database
 
     public function __destruct()
     {
-        if ($this->conn) {
+        if (isset($this->conn)) {
             $this->conn->close();
         }
     }
