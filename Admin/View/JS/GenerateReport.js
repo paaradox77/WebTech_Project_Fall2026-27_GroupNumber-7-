@@ -24,7 +24,7 @@ function validateToDate()
 
 function validateSections()
 {
-    return validateCheckbox("sections", "sectionsError", "report section", 2);
+    return validateCheckbox("sections[]", "sectionsError", "report section", 2);
 }
 
 // Page-only rule: the CSV format cannot contain the "Charts" section
@@ -36,7 +36,7 @@ function validateFormat()
     }
 
     let format = getRadioValue("format");
-    let chartsBox = document.querySelector('input[name="sections"][value="Charts"]');
+    let chartsBox = document.querySelector('input[name="sections[]"][value="Charts"]');
 
     if (format === "CSV" && chartsBox && chartsBox.checked)
     {
@@ -77,22 +77,13 @@ function validateReportForm()
     let isValid = validType && validUser && validFrom && validTo && validRange &&
                   validSections && validFormat && validEmail;
 
-    if (isValid)
-    {
-        let type = document.getElementById("reportType").value;
-        let from = document.getElementById("fromDate").value;
-        let to = document.getElementById("toDate").value;
-        let days = daysBetween(from, to) + 1;
-
-        showResult(true, type + " report (" + from + " to " + to + ", " + days + " days, " +
-                         getRadioValue("format") + ") is ready to generate!");
-    }
-    else
+    if (!isValid)
     {
         showResult(false);
+        return false;
     }
 
-    return false;   // validation-only project: no server yet
+    return true;
 }
 
 // Called by onreset: clear all errors
