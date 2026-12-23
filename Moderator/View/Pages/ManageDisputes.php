@@ -36,10 +36,11 @@ include "../../Controller/ManageDisputesController.php";
                                 <td>
                                     <select id="OrderId" name="OrderId">
                                         <option value=""> -------------  </option>
-                                        <option value="ORD-2001" <?php if($OrderId == "ORD-2001") echo "selected" ?>> ORD-2001 </option>
-                                        <option value="ORD-2002" <?php if($OrderId == "ORD-2002") echo "selected" ?>> ORD-2002 </option>
-                                        <option value="ORD-2003" <?php if($OrderId == "ORD-2003") echo "selected" ?>> ORD-2003 </option>
-                                        <option value="ORD-2004" <?php if($OrderId == "ORD-2004") echo "selected" ?>> ORD-2004 </option>
+                                        <?php foreach($orders as $row): ?>
+                                            <option value="<?php echo htmlspecialchars($row["id"]); ?>" <?php if($OrderId == $row["id"]) echo "selected"; ?>>
+                                                <?php echo htmlspecialchars($row["id"]); ?>
+                                            </option>
+                                        <?php endforeach; ?>
                                     </select>
                                     <p id="OrderIdError"> <?php echo $OrderIdError ?> </p>
                                 </td>
@@ -119,38 +120,16 @@ include "../../Controller/ManageDisputesController.php";
                                 <th>Evidence</th>
                                 <th>Status</th>
                             </tr>
+                            <?php foreach($orders as $idx => $row): ?>
                             <tr>
-                                <td><a href="ManageDisputes.php?OrderId=ORD-2001">ORD-2001</a></td>
-                                <td>Nadia Islam</td>
-                                <td>Rahim Uddin</td>
-                                <td>Late Delivery</td>
-                                <td><a href="https://example.com/chat/2001" target="_blank">Open</a></td>
-                                <td id="DisputeStatus0" <?php if($DisputeStatus[0] != "Pending") echo 'style="color:green"' ?>><?php echo $DisputeStatus[0] ?></td>
+                                <td><a href="ManageDisputes.php?OrderId=<?php echo urlencode($row["id"]); ?>"><?php echo htmlspecialchars($row["id"]); ?></a></td>
+                                <td><?php echo htmlspecialchars($row["client"]); ?></td>
+                                <td><?php echo htmlspecialchars($row["freelancer"]); ?></td>
+                                <td><?php echo htmlspecialchars($row["category"]); ?></td>
+                                <td><?php echo $row["evidence"] !== "" ? '<a href="' . htmlspecialchars($row["evidence"]) . '" target="_blank">Open</a>' : 'None'; ?></td>
+                                <td id="DisputeStatus<?php echo (int) $idx; ?>" <?php if($row["status"] != "Pending") echo 'style="color:green"' ?>><?php echo htmlspecialchars($row["status"]); ?></td>
                             </tr>
-                            <tr>
-                                <td><a href="ManageDisputes.php?OrderId=ORD-2002">ORD-2002</a></td>
-                                <td>Karim Hossain</td>
-                                <td>Sadia Rahman</td>
-                                <td>Work Quality</td>
-                                <td><a href="https://example.com/files/2002" target="_blank">Open</a></td>
-                                <td id="DisputeStatus1" <?php if($DisputeStatus[1] != "Pending") echo 'style="color:green"' ?>><?php echo $DisputeStatus[1] ?></td>
-                            </tr>
-                            <tr>
-                                <td><a href="ManageDisputes.php?OrderId=ORD-2003">ORD-2003</a></td>
-                                <td>Mitu Akter</td>
-                                <td>Tanvir Ahmed</td>
-                                <td>Incomplete Work</td>
-                                <td>None</td>
-                                <td id="DisputeStatus2" <?php if($DisputeStatus[2] != "Pending") echo 'style="color:green"' ?>><?php echo $DisputeStatus[2] ?></td>
-                            </tr>
-                            <tr>
-                                <td><a href="ManageDisputes.php?OrderId=ORD-2004">ORD-2004</a></td>
-                                <td>Farhana Yasmin</td>
-                                <td>Imran Hasan</td>
-                                <td>Communication Problem</td>
-                                <td><a href="https://example.com/chat/2004" target="_blank">Open</a></td>
-                                <td id="DisputeStatus3" <?php if($DisputeStatus[3] != "Pending") echo 'style="color:green"' ?>><?php echo $DisputeStatus[3] ?></td>
-                            </tr>
+                            <?php endforeach; ?>
                         </table>
                     </div>
                 </div>

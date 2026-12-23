@@ -58,6 +58,7 @@ if ($minErr === "" && $maxErr === "" && $minBudget !== "" && $maxBudget !== "" &
 }
 
 $db = new Database();
+$categories = $db->getCategories();
 $projects = ($minErr === "" && $maxErr === "")
     ? $db->getProjects($search, $category, $minBudget, $maxBudget, $skill, $deadline)
     : [];

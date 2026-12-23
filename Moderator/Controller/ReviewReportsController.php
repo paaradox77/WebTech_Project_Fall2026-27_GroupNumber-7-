@@ -12,11 +12,6 @@ include "../../Model/db.php";
 $db = new Database();
 $reports = $db->getReports();
 
-if(!isset($_SESSION["ReportStatus"]))
-    {
-        $_SESSION["ReportStatus"] = ["Pending", "Pending", "Pending", "Pending"];
-    }
-
 function findById($List, $Id)
 {
     $Position = -1;
@@ -126,15 +121,13 @@ if(($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
                     {
                         $Status = "Escalated";
                     }
-                $Position = findById($reports, $ReportId);
-                if($Position != -1)
-                    {
-                        $_SESSION["ReportStatus"][$Position] = $Status;
-                    }
+                $reviewerId = $_SESSION["moderator_id"] ?? $db->getUserId($_SESSION["username"] ?? "");
+                $db->updateReportStatus($ReportId, $Status, $ReportDecision, $ReportNotes, $EvidenceUrl, $reviewerId);
+                $reports = $db->getReports();
                 $ReportMessage = "Decision saved for " . $ReportId . " (a recommendation only)";
             }
     }
 
-$ReportStatus = $_SESSION["ReportStatus"];
+$ReportStatus = array_map(function ($row) { return $row["status"]; }, $reports);
 
 ?>

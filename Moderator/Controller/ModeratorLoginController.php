@@ -65,6 +65,7 @@ if(($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
             {
                 $_SESSION["loged_in"] = true;
                 $_SESSION["username"] = $LoginId;
+                $_SESSION["moderator_id"] = (int) $user["id"];
 
                 if($Remember)
                     {

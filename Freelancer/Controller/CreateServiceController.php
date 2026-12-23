@@ -15,12 +15,17 @@ function validateServiceTitle(string $title): string
     return "";
 }
 
-function validateServiceCategory(string $category, array $allowed): string
+function validateServiceCategory(string $categoryId, array $categories): string
 {
-    if (!in_array($category, $allowed, true)) {
+    if ($categoryId === "" || !ctype_digit($categoryId)) {
         return "Please select a valid category.";
     }
-    return "";
+    foreach ($categories as $cat) {
+        if ((int) $cat["id"] === (int) $categoryId) {
+            return "";
+        }
+    }
+    return "Please select a valid category.";
 }
 
 function validateServiceDescription(string $description): string
@@ -98,7 +103,8 @@ $timeErr = "";
 $imgErr = "";
 $successMsg = "";
 
-$allowedCategories = ["Web Development", "Design", "Digital Marketing", "Content Writing"];
+$db = new Database();
+$categories = $db->getCategories();
 
 if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
     $title = trim($_POST["title"] ?? "");
@@ -108,7 +114,7 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
     $deliveryTime = trim($_POST["deliveryTime"] ?? "");
 
     $titleErr = validateServiceTitle($title);
-    $catErr = validateServiceCategory($category, $allowedCategories);
+    $catErr = validateServiceCategory($category, $categories);
     $descErr = validateServiceDescription($description);
     $priceErr = validateServicePrice($price);
     $timeErr = validateDeliveryTime($deliveryTime);
@@ -119,11 +125,10 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
     }
 
     if ($titleErr === "" && $catErr === "" && $descErr === "" && $priceErr === "" && $timeErr === "" && $imgErr === "") {
-        $db = new Database();
         $ok = $db->createService(
             (int) $_SESSION["freelancer_id"],
             $title,
-            $category,
+            (int) $category,
             $description,
             (float) $price,
             (int) $deliveryTime,

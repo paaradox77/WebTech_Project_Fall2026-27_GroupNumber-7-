@@ -16,7 +16,7 @@ include "../../Controller/GenerateReportController.php";
 <body class="admin">
     <div class="admin-app">
         <aside class="admin-sidebar">
-            <a class="admin-brand" href="../../../index.html">
+            <a class="admin-brand" href="../../../index.php">
                 <span class="admin-brand-mark">SB</span>
                 <span class="admin-brand-text">
                     <strong>SkillBridge</strong>
@@ -36,7 +36,7 @@ include "../../Controller/GenerateReportController.php";
             <div class="admin-sidebar-footer">
                 <p>Classroom demo build</p>
                 <a href="../../Controller/LogoutController.php">Log Out</a>
-                <a href="../../../index.html">&larr; Back to public site</a>
+                <a href="../../../index.php">&larr; Back to public site</a>
             </div>
         </aside>
 

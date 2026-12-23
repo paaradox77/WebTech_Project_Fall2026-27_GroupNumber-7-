@@ -11,7 +11,7 @@ include "../../Controller/CreateServiceController.php";
 </head>
 <body>
     <nav class="topnav">
-        <a href="../../index.html">Home</a>
+        <a href="../../../index.php">Home</a>
         <a href="FreelancerLogin.php">Login</a>
         <a href="FreelancerRegistration.php">Register</a>
         <a href="CreateService.php" class="active">Create Service</a>
@@ -38,10 +38,11 @@ include "../../Controller/CreateServiceController.php";
                 <label for="category">Category:</label>
                 <select id="category" name="category">
                     <option value="">Select Category</option>
-                    <option value="Web Development" <?php if ($category === "Web Development") echo "selected"; ?>>Web Development</option>
-                    <option value="Design" <?php if ($category === "Design") echo "selected"; ?>>Design</option>
-                    <option value="Digital Marketing" <?php if ($category === "Digital Marketing") echo "selected"; ?>>Digital Marketing</option>
-                    <option value="Content Writing" <?php if ($category === "Content Writing") echo "selected"; ?>>Content Writing</option>
+                    <?php foreach ($categories as $cat): ?>
+                        <option value="<?php echo (int) $cat["id"]; ?>" <?php if ((string) $category === (string) $cat["id"]) echo "selected"; ?>>
+                            <?php echo htmlspecialchars($cat["name"]); ?>
+                        </option>
+                    <?php endforeach; ?>
                 </select>
                 <span id="catErr" class="error-msg"><?php echo htmlspecialchars($catErr); ?></span>
             </div>

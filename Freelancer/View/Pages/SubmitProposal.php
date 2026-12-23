@@ -11,7 +11,7 @@ include "../../Controller/SubmitProposalController.php";
 </head>
 <body>
     <nav class="topnav">
-        <a href="../../index.html">Home</a>
+        <a href="../../../index.php">Home</a>
         <a href="FreelancerLogin.php">Login</a>
         <a href="FreelancerRegistration.php">Register</a>
         <a href="CreateService.php">Create Service</a>

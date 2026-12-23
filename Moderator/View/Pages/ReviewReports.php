@@ -36,10 +36,11 @@ include "../../Controller/ReviewReportsController.php";
                                 <td>
                                     <select id="ReportId" name="ReportId">
                                         <option value=""> -------------  </option>
-                                        <option value="RP-101" <?php if($ReportId == "RP-101") echo "selected" ?>> RP-101 </option>
-                                        <option value="RP-102" <?php if($ReportId == "RP-102") echo "selected" ?>> RP-102 </option>
-                                        <option value="RP-103" <?php if($ReportId == "RP-103") echo "selected" ?>> RP-103 </option>
-                                        <option value="RP-104" <?php if($ReportId == "RP-104") echo "selected" ?>> RP-104 </option>
+                                        <?php foreach($reports as $row): ?>
+                                            <option value="<?php echo htmlspecialchars($row["id"]); ?>" <?php if($ReportId == $row["id"]) echo "selected"; ?>>
+                                                <?php echo htmlspecialchars($row["id"]); ?>
+                                            </option>
+                                        <?php endforeach; ?>
                                     </select>
                                     <p id="ReportIdError"> <?php echo $ReportIdError ?> </p>
                                 </td>
@@ -115,38 +116,16 @@ include "../../Controller/ReviewReportsController.php";
                                 <th>Evidence</th>
                                 <th>Status</th>
                             </tr>
+                            <?php foreach($reports as $idx => $row): ?>
                             <tr>
-                                <td><a href="ReviewReports.php?ReportId=RP-101">RP-101</a></td>
-                                <td>Nadia Islam</td>
-                                <td>Tanvir Ahmed</td>
-                                <td>Fake profile</td>
-                                <td><a href="https://example.com/evidence/101" target="_blank">Open</a></td>
-                                <td id="ReportStatus0" <?php if($ReportStatus[0] != "Pending") echo 'style="color:green"' ?>><?php echo $ReportStatus[0] ?></td>
+                                <td><a href="ReviewReports.php?ReportId=<?php echo urlencode($row["id"]); ?>"><?php echo htmlspecialchars($row["id"]); ?></a></td>
+                                <td><?php echo htmlspecialchars($row["reporter"]); ?></td>
+                                <td><?php echo htmlspecialchars($row["reportedUser"]); ?></td>
+                                <td><?php echo htmlspecialchars($row["category"]); ?></td>
+                                <td><?php echo $row["evidence"] !== "" ? '<a href="' . htmlspecialchars($row["evidence"]) . '" target="_blank">Open</a>' : 'None'; ?></td>
+                                <td id="ReportStatus<?php echo (int) $idx; ?>" <?php if($row["status"] != "Pending") echo 'style="color:green"' ?>><?php echo htmlspecialchars($row["status"]); ?></td>
                             </tr>
-                            <tr>
-                                <td><a href="ReviewReports.php?ReportId=RP-102">RP-102</a></td>
-                                <td>Karim Hossain</td>
-                                <td>Imran Hasan</td>
-                                <td>Harassment</td>
-                                <td><a href="https://example.com/evidence/102" target="_blank">Open</a></td>
-                                <td id="ReportStatus1" <?php if($ReportStatus[1] != "Pending") echo 'style="color:green"' ?>><?php echo $ReportStatus[1] ?></td>
-                            </tr>
-                            <tr>
-                                <td><a href="ReviewReports.php?ReportId=RP-103">RP-103</a></td>
-                                <td>Sadia Rahman</td>
-                                <td>Mitu Akter</td>
-                                <td>Scam</td>
-                                <td>None</td>
-                                <td id="ReportStatus2" <?php if($ReportStatus[2] != "Pending") echo 'style="color:green"' ?>><?php echo $ReportStatus[2] ?></td>
-                            </tr>
-                            <tr>
-                                <td><a href="ReviewReports.php?ReportId=RP-104">RP-104</a></td>
-                                <td>Rahim Uddin</td>
-                                <td>Farhana Yasmin</td>
-                                <td>Inappropriate content</td>
-                                <td><a href="https://example.com/evidence/104" target="_blank">Open</a></td>
-                                <td id="ReportStatus3" <?php if($ReportStatus[3] != "Pending") echo 'style="color:green"' ?>><?php echo $ReportStatus[3] ?></td>
-                            </tr>
+                            <?php endforeach; ?>
                         </table>
                     </div>
                 </div>

@@ -12,11 +12,6 @@ include "../../Model/db.php";
 $db = new Database();
 $orders = $db->getOrders();
 
-if(!isset($_SESSION["DisputeStatus"]))
-    {
-        $_SESSION["DisputeStatus"] = ["Pending", "Pending", "Pending", "Pending"];
-    }
-
 function findById($List, $Id)
 {
     $Position = -1;
@@ -160,15 +155,13 @@ if(($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
                     {
                         $Status = "Escalated";
                     }
-                $Position = findById($orders, $OrderId);
-                if($Position != -1)
-                    {
-                        $_SESSION["DisputeStatus"][$Position] = $Status;
-                    }
+                $reviewerId = $_SESSION["moderator_id"] ?? $db->getUserId($_SESSION["username"] ?? "");
+                $db->updateDisputeStatus($OrderId, $Status, $DisputeDecision, $DisputeNotes, $DisputeEvidence, $reviewerId);
+                $orders = $db->getOrders();
                 $DisputeMessage = "Decision saved for " . $OrderId . " (a recommendation only)";
             }
     }
 
-$DisputeStatus = $_SESSION["DisputeStatus"];
+$DisputeStatus = array_map(function ($row) { return $row["status"]; }, $orders);
 
 ?>

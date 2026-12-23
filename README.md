@@ -2,7 +2,7 @@
 
 A Bangladesh-focused multi-tier freelancing marketplace web application built for **CSC 3215 · Web Technologies (Fall 2026-27)** using **PHP 8+, MySQL (PDO), MVC Architecture, Sessions & Cookies, AJAX/JSON, File Handling, HTML5, and CSS3**.
 
-**Four user roles, each structured with full MVC (`Model/`, `Controller/`, `View/`, `storage/`):** Freelancer, Client, Admin, and Moderator, accessible from `index.html`.
+**Four user roles, each structured with full MVC (`Model/`, `Controller/`, `View/`, `storage/`):** Freelancer, Client, Admin, and Moderator, accessible from `index.php`.
 
 ---
 
@@ -22,7 +22,7 @@ A Bangladesh-focused multi-tier freelancing marketplace web application built fo
 ```text
 WebTech_Project_Fall2026-27_GroupNumber-7-/
 │
-├── index.html                          # Homepage linking to all 4 role portals
+├── index.php                          # Homepage linking to all 4 role portals
 ├── readme.md
 ├── tasks.md
 ├── work_distribution.md
@@ -217,4 +217,4 @@ WebTech_Project_Fall2026-27_GroupNumber-7-/
 1. Copy the repository folder into your XAMPP `htdocs` directory (e.g., `htdocs/SkillBridge/`).
 2. Open **XAMPP Control Panel** (`xampp-control.exe`) and start **Apache** and **MySQL**.
 3. Open `http://localhost/phpmyadmin`, create `skillbridge_bd`, and import the `Model/schema.sql` files.
-4. Open `http://localhost/SkillBridge/index.html` in your browser and choose any portal.
+4. Open `http://localhost/SkillBridge/index.php` in your browser and choose any portal.

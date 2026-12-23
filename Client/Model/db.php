@@ -1,32 +1,21 @@
 <?php
+require_once __DIR__ . "/../../Model/db.php";
+
 // Model: the only file that contains SQL. Every query uses a prepared statement.
 class Database
 {
-    private $host = "localhost";
-    private $user = "root";
-    private $pass = "";
-    private $dbname = "skillbridge";
-
     private $conn;
 
     public function __construct()
     {
-        // Same behaviour on every PHP version: a failed query throws an exception
-        mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-        $this->conn = new mysqli($this->host, $this->user, $this->pass, $this->dbname);
-        if($this->conn->connect_error)
-            {
-                die("Database Connection failed" . $this->conn->connect_error);
-            }
-        $this->conn->set_charset("utf8mb4");
+        $this->conn = MainDatabase::connect();
     }
 
     public function __destruct()
     {
-        if($this->conn)
-            {
-                $this->conn->close();
-            }
+        if ($this->conn) {
+            $this->conn->close();
+        }
     }
 
     // Several writes that must succeed or fail together
@@ -39,19 +28,57 @@ class Database
     {
         $result = $stmt->get_result();
         $rows = [];
-        while($row = $result->fetch_assoc())
-            {
-                $rows[] = $row;
-            }
+        while ($row = $result->fetch_assoc()) {
+            $rows[] = $row;
+        }
         $stmt->close();
         return $rows;
+    }
+
+    private function findCategoryIdByName($categoryName)
+    {
+        $sql = "SELECT id FROM categories WHERE name = ? LIMIT 1";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("s", $categoryName);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        return $row ? (int) $row["id"] : 0;
+    }
+
+    private function syncProjectSkills($projectId, $skillsText)
+    {
+        $del = $this->conn->prepare("DELETE FROM project_skills WHERE project_id = ?");
+        $del->bind_param("i", $projectId);
+        $del->execute();
+        $del->close();
+
+        $skills = array_filter(array_map("trim", explode(",", $skillsText)));
+        if (empty($skills)) {
+            return;
+        }
+
+        $find = $this->conn->prepare("SELECT id FROM skills WHERE name = ? LIMIT 1");
+        $ins = $this->conn->prepare("INSERT IGNORE INTO project_skills (project_id, skill_id) VALUES (?, ?)");
+        foreach ($skills as $skillName) {
+            $find->bind_param("s", $skillName);
+            $find->execute();
+            $row = $find->get_result()->fetch_assoc();
+            if ($row) {
+                $skillId = (int) $row["id"];
+                $ins->bind_param("ii", $projectId, $skillId);
+                $ins->execute();
+            }
+        }
+        $find->close();
+        $ins->close();
     }
 
     // ---------------------------------------------------------- clients
 
     public function emailExist($email)
     {
-        $sql = "SELECT id FROM clients WHERE email = ?";
+        $sql = "SELECT id FROM users WHERE email = ?";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("s", $email);
         $stmt->execute();
@@ -64,40 +91,54 @@ class Database
     public function createClient($name, $email, $phone, $company, $password)
     {
         $hashpassword = password_hash($password, PASSWORD_DEFAULT);
-        $sql = "INSERT INTO clients (name, email, phone, company_name, password) VALUES (?, ?, ?, ?, ?)";
-        $stmt = $this->conn->prepare($sql);
-        $stmt->bind_param("sssss", $name, $email, $phone, $company, $hashpassword);
-        try
-            {
-                $success = $stmt->execute();
-            }
-        catch(mysqli_sql_exception $e)
-            {
-                $success = false; // for example: the same email was registered a moment ago
-            }
-        $stmt->close();
-        return $success;
+        $this->conn->begin_transaction();
+        try {
+            $code = MainDatabase::nextCode($this->conn, "CLI");
+            $sql = "INSERT INTO users (username, role, name, email, phone, password, status) VALUES (?, 'client', ?, ?, ?, ?, 'active')";
+            $stmt = $this->conn->prepare($sql);
+            $stmt->bind_param("sssss", $code, $name, $email, $phone, $hashpassword);
+            $stmt->execute();
+            $userId = (int) $this->conn->insert_id;
+            $stmt->close();
+
+            $prof = $this->conn->prepare("INSERT INTO client_profiles (user_id, company_name) VALUES (?, ?)");
+            $prof->bind_param("is", $userId, $company);
+            $prof->execute();
+            $prof->close();
+
+            $this->conn->commit();
+            return true;
+        } catch (mysqli_sql_exception $e) {
+            $this->conn->rollback();
+            return false;
+        }
     }
 
     public function loginClient($email, $password)
     {
-        $sql = "SELECT id, name, password FROM clients WHERE email = ? AND status = 'Active'";
+        $sql = "SELECT id, name, password FROM users WHERE email = ? AND role = 'client' AND status = 'active'";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("s", $email);
         $stmt->execute();
         $client = $stmt->get_result()->fetch_assoc();
         $stmt->close();
-        if($client && password_verify($password, $client["password"]))
-            {
-                return $client;
-            }
+        if ($client && password_verify($password, $client["password"])) {
+            $upd = $this->conn->prepare("UPDATE users SET last_login_at = NOW(), failed_login_attempts = 0, locked_until = NULL WHERE id = ?");
+            $upd->bind_param("i", $client["id"]);
+            $upd->execute();
+            $upd->close();
+            return $client;
+        }
         return null;
     }
 
-    // Returns the client only while the account is still Active
+    // Returns the client only while the account is still active
     public function findClient($id)
     {
-        $sql = "SELECT id, name, company_name FROM clients WHERE id = ? AND status = 'Active'";
+        $sql = "SELECT u.id, u.name, cp.company_name
+                FROM users u
+                LEFT JOIN client_profiles cp ON cp.user_id = u.id
+                WHERE u.id = ? AND u.role = 'client' AND u.status = 'active'";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $id);
         $stmt->execute();
@@ -110,17 +151,49 @@ class Database
 
     public function createProject($clientId, $title, $category, $description, $skills, $budget, $deadline)
     {
-        $sql = "INSERT INTO projects (client_id, title, category, description, skills, budget, deadline) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        $stmt = $this->conn->prepare($sql);
-        $stmt->bind_param("issssis", $clientId, $title, $category, $description, $skills, $budget, $deadline);
-        $success = $stmt->execute();
-        $stmt->close();
-        return $success;
+        $categoryId = $this->findCategoryIdByName($category);
+        if ($categoryId === 0) {
+            return false;
+        }
+
+        $this->conn->begin_transaction();
+        try {
+            $sql = "INSERT INTO projects (client_id, category_id, title, description, min_budget, max_budget, deadline, status)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 'open')";
+            $stmt = $this->conn->prepare($sql);
+            $budgetVal = (float) $budget;
+            $stmt->bind_param("iissdds", $clientId, $categoryId, $title, $description, $budgetVal, $budgetVal, $deadline);
+            $stmt->execute();
+            $projectId = (int) $this->conn->insert_id;
+            $stmt->close();
+
+            $this->syncProjectSkills($projectId, $skills);
+            $this->conn->commit();
+            return true;
+        } catch (mysqli_sql_exception $e) {
+            $this->conn->rollback();
+            return false;
+        }
     }
 
     public function getProjects($clientId)
     {
-        $sql = "SELECT id, title, category, description, skills, budget, deadline, status FROM projects WHERE client_id = ? ORDER BY id DESC";
+        $sql = "SELECT p.id, p.title, c.name AS category, p.description,
+                       COALESCE(GROUP_CONCAT(s.name ORDER BY s.name SEPARATOR ','), '') AS skills,
+                       ROUND(p.max_budget) AS budget, p.deadline,
+                       CASE p.status
+                           WHEN 'open' THEN 'Open'
+                           WHEN 'in_progress' THEN 'Hired'
+                           WHEN 'closed' THEN 'Closed'
+                           ELSE 'Cancelled'
+                       END AS status
+                FROM projects p
+                JOIN categories c ON p.category_id = c.id
+                LEFT JOIN project_skills ps ON ps.project_id = p.id
+                LEFT JOIN skills s ON s.id = ps.skill_id
+                WHERE p.client_id = ?
+                GROUP BY p.id
+                ORDER BY p.id DESC";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $clientId);
         $stmt->execute();
@@ -129,7 +202,7 @@ class Database
 
     public function getOpenProjects($clientId)
     {
-        $sql = "SELECT id, title, budget, deadline FROM projects WHERE client_id = ? AND status = 'Open' ORDER BY id DESC";
+        $sql = "SELECT id, title, ROUND(max_budget) AS budget, deadline FROM projects WHERE client_id = ? AND status = 'open' ORDER BY id DESC";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $clientId);
         $stmt->execute();
@@ -138,7 +211,7 @@ class Database
 
     public function findOpenProject($projectId, $clientId)
     {
-        $sql = "SELECT id, title FROM projects WHERE id = ? AND client_id = ? AND status = 'Open'";
+        $sql = "SELECT id, title FROM projects WHERE id = ? AND client_id = ? AND status = 'open'";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("ii", $projectId, $clientId);
         $stmt->execute();
@@ -147,12 +220,16 @@ class Database
         return $project;
     }
 
-    // Changes Open to Hired. Returns false if it is not my project or not Open any more.
+    // Changes open to in_progress. Returns false if it is not my project or not open any more.
     public function hireOnProject($projectId, $clientId, $freelancerId)
     {
-        $sql = "UPDATE projects SET status = 'Hired', hired_freelancer_id = ? WHERE id = ? AND client_id = ? AND status = 'Open'";
+        $freelancer = $this->findFreelancer($freelancerId);
+        if (!$freelancer) {
+            return false;
+        }
+        $sql = "UPDATE projects SET status = 'in_progress' WHERE id = ? AND client_id = ? AND status = 'open'";
         $stmt = $this->conn->prepare($sql);
-        $stmt->bind_param("iii", $freelancerId, $projectId, $clientId);
+        $stmt->bind_param("ii", $projectId, $clientId);
         $stmt->execute();
         $changed = $stmt->affected_rows == 1;
         $stmt->close();
@@ -161,12 +238,19 @@ class Database
 
     public function updateProject($projectId, $clientId, $title, $category, $description, $skills, $budget, $deadline)
     {
-        $sql = "UPDATE projects SET title = ?, category = ?, description = ?, skills = ?, budget = ?, deadline = ?
-                WHERE id = ? AND client_id = ? AND status = 'Open'";
+        $categoryId = $this->findCategoryIdByName($category);
+        if ($categoryId === 0) {
+            return;
+        }
+        $sql = "UPDATE projects SET title = ?, category_id = ?, description = ?, min_budget = ?, max_budget = ?, deadline = ?
+                WHERE id = ? AND client_id = ? AND status = 'open'";
         $stmt = $this->conn->prepare($sql);
-        $stmt->bind_param("ssssisii", $title, $category, $description, $skills, $budget, $deadline, $projectId, $clientId);
+        $budgetVal = (float) $budget;
+        $stmt->bind_param("sisddsii", $title, $categoryId, $description, $budgetVal, $budgetVal, $deadline, $projectId, $clientId);
         $stmt->execute();
         $stmt->close();
+
+        $this->syncProjectSkills($projectId, $skills);
     }
 
     // True when proposals or orders point to this project
@@ -184,7 +268,7 @@ class Database
 
     public function deleteProject($projectId, $clientId)
     {
-        $sql = "DELETE FROM projects WHERE id = ? AND client_id = ? AND status = 'Open'";
+        $sql = "DELETE FROM projects WHERE id = ? AND client_id = ? AND status = 'open'";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("ii", $projectId, $clientId);
         $stmt->execute();
@@ -193,7 +277,7 @@ class Database
 
     public function closeProject($projectId, $clientId)
     {
-        $sql = "UPDATE projects SET status = 'Closed' WHERE id = ? AND client_id = ? AND status = 'Open'";
+        $sql = "UPDATE projects SET status = 'closed' WHERE id = ? AND client_id = ? AND status = 'open'";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("ii", $projectId, $clientId);
         $stmt->execute();
@@ -204,7 +288,11 @@ class Database
 
     public function getFreelancers()
     {
-        $sql = "SELECT id, name, title FROM freelancers WHERE status = 'Active' ORDER BY name";
+        $sql = "SELECT u.id, u.name, COALESCE(fp.professional_title, 'Freelancer') AS title
+                FROM users u
+                LEFT JOIN freelancer_profiles fp ON fp.user_id = u.id
+                WHERE u.role = 'freelancer' AND u.status = 'active'
+                ORDER BY u.name";
         $stmt = $this->conn->prepare($sql);
         $stmt->execute();
         return $this->getRows($stmt);
@@ -212,7 +300,7 @@ class Database
 
     public function findFreelancer($id)
     {
-        $sql = "SELECT id, name FROM freelancers WHERE id = ? AND status = 'Active'";
+        $sql = "SELECT id, name FROM users WHERE id = ? AND role = 'freelancer' AND status = 'active'";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $id);
         $stmt->execute();
@@ -227,11 +315,18 @@ class Database
     public function getProposals($clientId)
     {
         $sql = "SELECT pr.id, pr.project_id AS projectId, pr.freelancer_id AS freelancerId,
-                       pr.proposed_price AS proposedPrice, pr.delivery_days AS deliveryDays, pr.status
+                       ROUND(pr.proposed_price) AS proposedPrice, pr.delivery_days AS deliveryDays,
+                       CASE pr.status
+                           WHEN 'submitted' THEN 'Pending Client Review'
+                           WHEN 'shortlisted' THEN 'Shortlisted'
+                           WHEN 'accepted' THEN 'Accepted'
+                           WHEN 'rejected' THEN 'Rejected'
+                           ELSE 'Withdrawn'
+                       END AS status
                 FROM proposals pr
                 JOIN projects p ON pr.project_id = p.id
-                WHERE p.client_id = ? AND p.status = 'Open'
-                AND pr.status NOT IN ('Withdrawn', 'Rejected')";
+                WHERE p.client_id = ? AND p.status = 'open'
+                AND pr.status NOT IN ('withdrawn', 'rejected')";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $clientId);
         $stmt->execute();
@@ -241,7 +336,7 @@ class Database
     // Returns the id of the matching live proposal, or 0 when there is none
     public function findProposal($projectId, $freelancerId)
     {
-        $sql = "SELECT id FROM proposals WHERE project_id = ? AND freelancer_id = ? AND status NOT IN ('Withdrawn', 'Rejected')";
+        $sql = "SELECT id FROM proposals WHERE project_id = ? AND freelancer_id = ? AND status NOT IN ('withdrawn', 'rejected')";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("ii", $projectId, $freelancerId);
         $stmt->execute();
@@ -252,7 +347,7 @@ class Database
 
     public function acceptProposal($proposalId)
     {
-        $sql = "UPDATE proposals SET status = 'Accepted' WHERE id = ?";
+        $sql = "UPDATE proposals SET status = 'accepted' WHERE id = ?";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $proposalId);
         $stmt->execute();
@@ -265,9 +360,12 @@ class Database
     public function createOrder($clientId, $projectId, $freelancerId, $proposalId, $amount, $deadline)
     {
         $proposal = $proposalId > 0 ? $proposalId : null;
-        $sql = "INSERT INTO orders (client_id, project_id, freelancer_id, proposal_id, amount, delivery_deadline) VALUES (?, ?, ?, ?, ?, ?)";
+        $orderCode = MainDatabase::nextCode($this->conn, "ORD");
+        $amountVal = (float) $amount;
+        $sql = "INSERT INTO orders (order_code, client_id, freelancer_id, project_id, proposal_id, agreed_price, delivery_deadline, agreement_accepted, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 1, 'pending')";
         $stmt = $this->conn->prepare($sql);
-        $stmt->bind_param("iiiiis", $clientId, $projectId, $freelancerId, $proposal, $amount, $deadline);
+        $stmt->bind_param("siiiids", $orderCode, $clientId, $freelancerId, $projectId, $proposal, $amountVal, $deadline);
         $success = $stmt->execute();
         $newId = $success ? $this->conn->insert_id : 0;
         $stmt->close();
@@ -276,11 +374,19 @@ class Database
 
     public function getOrders($clientId)
     {
-        $sql = "SELECT o.id, p.title AS projectTitle, f.name AS freelancerName, o.amount,
-                       o.delivery_deadline AS deliveryDeadline, o.status, o.payment_status AS paymentStatus
+        $sql = "SELECT o.id, COALESCE(p.title, sv.title, o.order_code) AS projectTitle, f.name AS freelancerName, ROUND(o.agreed_price) AS amount,
+                       o.delivery_deadline AS deliveryDeadline,
+                       CASE o.status
+                           WHEN 'cancelled' THEN 'Cancelled'
+                           WHEN 'completed' THEN 'Completed'
+                           WHEN 'disputed' THEN 'Disputed'
+                           ELSE 'Hired'
+                       END AS status,
+                       IF(EXISTS(SELECT 1 FROM payments pay WHERE pay.order_id = o.id AND pay.status = 'completed'), 'Paid', 'Unpaid') AS paymentStatus
                 FROM orders o
-                JOIN projects p ON o.project_id = p.id
-                JOIN freelancers f ON o.freelancer_id = f.id
+                LEFT JOIN projects p ON o.project_id = p.id
+                LEFT JOIN services sv ON o.service_id = sv.id
+                JOIN users f ON o.freelancer_id = f.id
                 WHERE o.client_id = ? ORDER BY o.id DESC";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $clientId);
@@ -290,11 +396,13 @@ class Database
 
     public function getPayableOrders($clientId)
     {
-        $sql = "SELECT o.id, p.title AS projectTitle, f.name AS freelancerName, o.amount
+        $sql = "SELECT o.id, COALESCE(p.title, sv.title, o.order_code) AS projectTitle, f.name AS freelancerName, ROUND(o.agreed_price) AS amount
                 FROM orders o
-                JOIN projects p ON o.project_id = p.id
-                JOIN freelancers f ON o.freelancer_id = f.id
-                WHERE o.client_id = ? AND o.status <> 'Cancelled' AND o.payment_status = 'Unpaid'
+                LEFT JOIN projects p ON o.project_id = p.id
+                LEFT JOIN services sv ON o.service_id = sv.id
+                JOIN users f ON o.freelancer_id = f.id
+                WHERE o.client_id = ? AND o.status <> 'cancelled'
+                  AND NOT EXISTS (SELECT 1 FROM payments pay WHERE pay.order_id = o.id AND pay.status = 'completed')
                 ORDER BY o.id DESC";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $clientId);
@@ -304,8 +412,9 @@ class Database
 
     public function findPayableOrder($orderId, $clientId)
     {
-        $sql = "SELECT id, freelancer_id AS freelancerId, amount FROM orders
-                WHERE id = ? AND client_id = ? AND status <> 'Cancelled' AND payment_status = 'Unpaid'";
+        $sql = "SELECT id, freelancer_id AS freelancerId, agreed_price AS amount FROM orders
+                WHERE id = ? AND client_id = ? AND status <> 'cancelled'
+                  AND NOT EXISTS (SELECT 1 FROM payments pay WHERE pay.order_id = orders.id AND pay.status = 'completed')";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("ii", $orderId, $clientId);
         $stmt->execute();
@@ -314,11 +423,12 @@ class Database
         return $order;
     }
 
-    // Changes Unpaid to Paid. Returns false if the order was paid or cancelled already.
+    // Changes pending to active once paid. Returns false if already paid or cancelled.
     public function markOrderPaid($orderId, $clientId)
     {
-        $sql = "UPDATE orders SET payment_status = 'Paid'
-                WHERE id = ? AND client_id = ? AND status <> 'Cancelled' AND payment_status = 'Unpaid'";
+        $sql = "UPDATE orders SET status = 'active'
+                WHERE id = ? AND client_id = ? AND status <> 'cancelled'
+                  AND NOT EXISTS (SELECT 1 FROM payments pay WHERE pay.order_id = orders.id AND pay.status = 'completed')";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("ii", $orderId, $clientId);
         $stmt->execute();
@@ -331,27 +441,27 @@ class Database
     // Call between begin() and commit().
     public function cancelOrder($orderId, $clientId)
     {
-        $sql = "UPDATE orders SET status = 'Cancelled'
-                WHERE id = ? AND client_id = ? AND status = 'Hired' AND payment_status = 'Unpaid'";
+        $sql = "UPDATE orders SET status = 'cancelled'
+                WHERE id = ? AND client_id = ? AND status IN ('pending', 'active')
+                  AND NOT EXISTS (SELECT 1 FROM payments pay WHERE pay.order_id = orders.id AND pay.status = 'completed')";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("ii", $orderId, $clientId);
         $stmt->execute();
         $changed = $stmt->affected_rows == 1;
         $stmt->close();
-        if(!$changed)
-            {
-                return false;
-            }
+        if (!$changed) {
+            return false;
+        }
 
         $sql = "UPDATE projects p JOIN orders o ON o.project_id = p.id
-                SET p.status = 'Open', p.hired_freelancer_id = NULL WHERE o.id = ?";
+                SET p.status = 'open' WHERE o.id = ?";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $orderId);
         $stmt->execute();
         $stmt->close();
 
         $sql = "UPDATE proposals pr JOIN orders o ON o.proposal_id = pr.id
-                SET pr.status = 'Pending Client Review' WHERE o.id = ?";
+                SET pr.status = 'submitted' WHERE o.id = ?";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $orderId);
         $stmt->execute();
@@ -361,13 +471,27 @@ class Database
 
     public function getTransactions($clientId)
     {
-        $sql = "SELECT t.id, p.title AS projectTitle, f.name AS freelancerName, t.amount, t.method,
-                       CONCAT('*******', RIGHT(t.mobile_number, 4)) AS mobileNumber, t.status, t.created_at AS paidAt
-                FROM transactions t
-                JOIN orders o ON t.order_id = o.id
-                JOIN projects p ON o.project_id = p.id
-                JOIN freelancers f ON t.freelancer_id = f.id
-                WHERE t.client_id = ? ORDER BY t.id DESC";
+        $sql = "SELECT pay.id, COALESCE(p.title, sv.title, o.order_code) AS projectTitle, f.name AS freelancerName, ROUND(pay.amount) AS amount,
+                       CASE pay.method
+                           WHEN 'bkash' THEN 'bKash'
+                           WHEN 'nagad' THEN 'Nagad'
+                           WHEN 'rocket' THEN 'Rocket'
+                           ELSE 'Card'
+                       END AS method,
+                       CONCAT('*******', COALESCE(pay.mobile_last4, pay.card_last4, '0000')) AS mobileNumber,
+                       CASE pay.status
+                           WHEN 'completed' THEN 'Paid'
+                           WHEN 'refunded' THEN 'Refunded'
+                           WHEN 'failed' THEN 'Failed'
+                           ELSE 'Pending'
+                       END AS status,
+                       COALESCE(pay.paid_at, pay.created_at) AS paidAt
+                FROM payments pay
+                JOIN orders o ON pay.order_id = o.id
+                LEFT JOIN projects p ON o.project_id = p.id
+                LEFT JOIN services sv ON o.service_id = sv.id
+                JOIN users f ON o.freelancer_id = f.id
+                WHERE pay.client_id = ? ORDER BY pay.id DESC";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("i", $clientId);
         $stmt->execute();
@@ -376,17 +500,30 @@ class Database
 
     public function createTransaction($orderId, $clientId, $freelancerId, $amount, $method, $mobileNumber)
     {
-        $sql = "INSERT INTO transactions (order_id, client_id, freelancer_id, amount, method, mobile_number) VALUES (?, ?, ?, ?, ?, ?)";
+        $check = $this->conn->prepare("SELECT id FROM payments WHERE order_id = ? AND status = 'completed' LIMIT 1");
+        $check->bind_param("i", $orderId);
+        $check->execute();
+        $alreadyPaid = $check->get_result()->num_rows > 0;
+        $check->close();
+        if ($alreadyPaid) {
+            return false;
+        }
+
+        $paymentCode = MainDatabase::nextCode($this->conn, "TXN");
+        $methodDb = strtolower($method);
+        $last4 = substr($mobileNumber, -4);
+        $ref = "SIM-" . substr($paymentCode, 4);
+        $amountVal = (float) $amount;
+
+        $sql = "INSERT INTO payments (payment_code, order_id, client_id, amount, method, mobile_last4, provider_reference, status, paid_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 'completed', NOW())";
         $stmt = $this->conn->prepare($sql);
-        $stmt->bind_param("iiiiss", $orderId, $clientId, $freelancerId, $amount, $method, $mobileNumber);
-        try
-            {
-                $success = $stmt->execute();
-            }
-        catch(mysqli_sql_exception $e)
-            {
-                $success = false; // order_id is UNIQUE, so a second payment is refused
-            }
+        $stmt->bind_param("siidsss", $paymentCode, $orderId, $clientId, $amountVal, $methodDb, $last4, $ref);
+        try {
+            $success = $stmt->execute();
+        } catch (mysqli_sql_exception $e) {
+            $success = false;
+        }
         $stmt->close();
         return $success;
     }

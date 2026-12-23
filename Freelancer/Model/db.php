@@ -1,20 +1,13 @@
 <?php
+require_once __DIR__ . "/../../Model/db.php";
+
 class Database
 {
-    private string $host = "localhost";
-    private string $dbname = "skillbridge_bd";
-    private string $user = "root";
-    private string $pass = "";
     private mysqli $conn;
 
     public function __construct()
     {
-        try {
-            $this->conn = new mysqli($this->host, $this->user, $this->pass, $this->dbname);
-            $this->conn->set_charset("utf8mb4");
-        } catch (mysqli_sql_exception $e) {
-            die("Database connection failed: " . $e->getMessage());
-        }
+        $this->conn = MainDatabase::connect();
     }
 
     public function __destruct()
@@ -26,7 +19,7 @@ class Database
 
     public function emailExists(string $email): bool
     {
-        $stmt = $this->conn->prepare("SELECT id FROM freelancers WHERE email = ?");
+        $stmt = $this->conn->prepare("SELECT id FROM users WHERE email = ?");
         $stmt->bind_param("s", $email);
         $stmt->execute();
         $result = $stmt->get_result();
@@ -37,86 +30,122 @@ class Database
 
     public function registerFreelancer(string $fullName, string $email, string $phone, string $dob, string $password): ?string
     {
-        $code = "FRE-" . random_int(1000, 9999);
         $hash = password_hash($password, PASSWORD_DEFAULT);
 
-        $stmt = $this->conn->prepare(
-            "INSERT INTO freelancers (freelancer_code, full_name, email, phone, dob, password_hash) VALUES (?, ?, ?, ?, ?, ?)"
-        );
-        $stmt->bind_param("ssssss", $code, $fullName, $email, $phone, $dob, $hash);
-        $ok = $stmt->execute();
-        $stmt->close();
+        $this->conn->begin_transaction();
+        try {
+            $code = MainDatabase::nextCode($this->conn, "FRE");
 
-        return $ok ? $code : null;
+            $stmt = $this->conn->prepare(
+                "INSERT INTO users (username, role, name, email, phone, password, status) VALUES (?, 'freelancer', ?, ?, ?, ?, 'active')"
+            );
+            $stmt->bind_param("sssss", $code, $fullName, $email, $phone, $hash);
+            $stmt->execute();
+            $userId = (int) $this->conn->insert_id;
+            $stmt->close();
+
+            $prof = $this->conn->prepare(
+                "INSERT INTO freelancer_profiles (user_id, date_of_birth) VALUES (?, ?)"
+            );
+            $prof->bind_param("is", $userId, $dob);
+            $prof->execute();
+            $prof->close();
+
+            $this->conn->commit();
+            return $code;
+        } catch (mysqli_sql_exception $e) {
+            $this->conn->rollback();
+            return null;
+        }
     }
 
     public function loginFreelancer(string $identifier, string $password): ?array
     {
         $stmt = $this->conn->prepare(
-            "SELECT id, freelancer_code, full_name, email, password_hash FROM freelancers WHERE email = ? OR freelancer_code = ?"
+            "SELECT id, username AS freelancer_code, name AS full_name, email, password AS password_hash, status
+             FROM users
+             WHERE (email = ? OR username = ?) AND role = 'freelancer'"
         );
         $stmt->bind_param("ss", $identifier, $identifier);
         $stmt->execute();
         $user = $stmt->get_result()->fetch_assoc();
         $stmt->close();
 
-        if ($user && password_verify($password, $user["password_hash"])) {
+        if ($user && $user["status"] === "active" && password_verify($password, $user["password_hash"])) {
+            $upd = $this->conn->prepare("UPDATE users SET last_login_at = NOW(), failed_login_attempts = 0, locked_until = NULL WHERE id = ?");
+            $upd->bind_param("i", $user["id"]);
+            $upd->execute();
+            $upd->close();
             return $user;
         }
         return null;
     }
 
-    public function createService(int $freelancerId, string $title, string $category, string $description, float $price, int $deliveryDays, ?string $imagePath): bool
+    public function getCategories(): array
+    {
+        $result = $this->conn->query("SELECT id, name FROM categories WHERE status = 'open' ORDER BY name");
+        return $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
+    }
+
+    public function createService(int $freelancerId, string $title, int $categoryId, string $description, float $price, int $deliveryDays, ?string $thumbnailPath): bool
     {
         $stmt = $this->conn->prepare(
-            "INSERT INTO services (freelancer_id, title, category, description, price, delivery_days, image_path) VALUES (?, ?, ?, ?, ?, ?, ?)"
+            "INSERT INTO services (freelancer_id, category_id, title, description, price, delivery_days, thumbnail_path, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 'published')"
         );
-        $stmt->bind_param("isssdis", $freelancerId, $title, $category, $description, $price, $deliveryDays, $imagePath);
+        $stmt->bind_param("iissdis", $freelancerId, $categoryId, $title, $description, $price, $deliveryDays, $thumbnailPath);
         $ok = $stmt->execute();
         $stmt->close();
         return $ok;
     }
 
-    public function getProjects(string $search = "", string $category = "", string $minBudget = "", string $maxBudget = "", string $skill = "", string $deadline = ""): array
+    public function getProjects(string $search = "", string $categoryId = "", string $minBudget = "", string $maxBudget = "", string $skill = "", string $deadline = ""): array
     {
-        $sql = "SELECT id, title, category, required_skills, min_budget, max_budget, deadline FROM projects WHERE status = 'Open'";
+        $sql = "SELECT p.id, p.title, c.name AS category, p.min_budget, p.max_budget, p.deadline
+                FROM projects p
+                JOIN categories c ON p.category_id = c.id
+                WHERE p.status = 'open'";
         $types = "";
         $params = [];
 
         if ($search !== "") {
-            $sql .= " AND (title LIKE ? OR description LIKE ?)";
+            $sql .= " AND (p.title LIKE ? OR p.description LIKE ?)";
             $like = "%" . $search . "%";
             $types .= "ss";
             $params[] = $like;
             $params[] = $like;
         }
-        if ($category !== "") {
-            $sql .= " AND category = ?";
-            $types .= "s";
-            $params[] = $category;
+        if ($categoryId !== "" && ctype_digit($categoryId)) {
+            $sql .= " AND p.category_id = ?";
+            $types .= "i";
+            $params[] = (int) $categoryId;
         }
         if ($minBudget !== "" && is_numeric($minBudget)) {
-            $sql .= " AND max_budget >= ?";
+            $sql .= " AND p.max_budget >= ?";
             $types .= "d";
             $params[] = (float) $minBudget;
         }
         if ($maxBudget !== "" && is_numeric($maxBudget)) {
-            $sql .= " AND min_budget <= ?";
+            $sql .= " AND p.min_budget <= ?";
             $types .= "d";
             $params[] = (float) $maxBudget;
         }
         if ($skill !== "") {
-            $sql .= " AND required_skills LIKE ?";
+            $sql .= " AND EXISTS (
+                        SELECT 1 FROM project_skills ps
+                        JOIN skills s ON ps.skill_id = s.id
+                        WHERE ps.project_id = p.id AND s.name LIKE ?
+                     )";
             $types .= "s";
             $params[] = "%" . $skill . "%";
         }
         if ($deadline !== "") {
-            $sql .= " AND deadline <= ?";
+            $sql .= " AND p.deadline <= ?";
             $types .= "s";
             $params[] = $deadline;
         }
 
-        $sql .= " ORDER BY id DESC";
+        $sql .= " ORDER BY p.id DESC";
         $stmt = $this->conn->prepare($sql);
         if (!empty($params)) {
             $stmt->bind_param($types, ...$params);
@@ -129,13 +158,13 @@ class Database
 
     public function getAllOpenProjects(): array
     {
-        $result = $this->conn->query("SELECT id, title, min_budget, max_budget FROM projects WHERE status = 'Open' ORDER BY id DESC");
+        $result = $this->conn->query("SELECT id, title, min_budget, max_budget FROM projects WHERE status = 'open' ORDER BY id DESC");
         return $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
     }
 
     public function getProjectById(int $id): ?array
     {
-        $stmt = $this->conn->prepare("SELECT id, title, min_budget, max_budget FROM projects WHERE id = ? AND status = 'Open'");
+        $stmt = $this->conn->prepare("SELECT id, title, min_budget, max_budget FROM projects WHERE id = ? AND status = 'open'");
         $stmt->bind_param("i", $id);
         $stmt->execute();
         $row = $stmt->get_result()->fetch_assoc();
@@ -156,7 +185,8 @@ class Database
     public function submitProposal(int $projectId, int $freelancerId, string $coverLetter, float $proposedPrice, int $deliveryDays, string $portfolioUrl): bool
     {
         $stmt = $this->conn->prepare(
-            "INSERT INTO proposals (project_id, freelancer_id, cover_letter, proposed_price, delivery_days, portfolio_url) VALUES (?, ?, ?, ?, ?, ?)"
+            "INSERT INTO proposals (project_id, freelancer_id, cover_letter, proposed_price, delivery_days, portfolio_url, status)
+             VALUES (?, ?, ?, ?, ?, ?, 'submitted')"
         );
         $stmt->bind_param("iisdis", $projectId, $freelancerId, $coverLetter, $proposedPrice, $deliveryDays, $portfolioUrl);
         $ok = $stmt->execute();

@@ -12,7 +12,8 @@
         <div class="site-header-inner">
             <div class="brand">SkillBridge <span>BD</span></div>
             <nav class="topnav" aria-label="Client navigation">
-                <a href="ClientDashboard.php">Home</a>
+                <a href="../../../index.php">Home</a>
+                <a href="ClientDashboard.php">Dashboard</a>
                 <a href="PostProject.php" class="active" aria-current="page">Post Project</a>
                 <a href="HireFreelancer.php">Hire Freelancer</a>
                 <a href="MakePayment.php">Make Payment</a>

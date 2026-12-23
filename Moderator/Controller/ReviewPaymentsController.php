@@ -12,11 +12,6 @@ include "../../Model/db.php";
 $db = new Database();
 $payments = $db->getPayments();
 
-if(!isset($_SESSION["TransactionStatus"]))
-    {
-        $_SESSION["TransactionStatus"] = ["Pending", "Pending", "Pending", "Pending"];
-    }
-
 function findById($List, $Id)
 {
     $Position = -1;
@@ -149,15 +144,13 @@ if(($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
                     {
                         $Status = "Escalated";
                     }
-                $Position = findById($payments, $TransactionId);
-                if($Position != -1)
-                    {
-                        $_SESSION["TransactionStatus"][$Position] = $Status;
-                    }
+                $reviewerId = $_SESSION["moderator_id"] ?? $db->getUserId($_SESSION["username"] ?? "");
+                $db->updatePaymentStatus($TransactionId, $Status, $PaymentDecision, $PaymentNotes, $RefundAmount, $reviewerId);
+                $payments = $db->getPayments();
                 $PaymentMessage = "Decision saved for " . $TransactionId . ". No money was moved.";
             }
     }
 
-$TransactionStatus = $_SESSION["TransactionStatus"];
+$TransactionStatus = array_map(function ($row) { return $row["complaintStatus"]; }, $payments);
 
 ?>

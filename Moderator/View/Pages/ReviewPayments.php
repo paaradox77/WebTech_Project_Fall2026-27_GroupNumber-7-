@@ -36,10 +36,11 @@ include "../../Controller/ReviewPaymentsController.php";
                                 <td>
                                     <select id="TransactionId" name="TransactionId">
                                         <option value=""> -------------  </option>
-                                        <option value="TX-1001" <?php if($TransactionId == "TX-1001") echo "selected" ?>> TX-1001 </option>
-                                        <option value="TX-1002" <?php if($TransactionId == "TX-1002") echo "selected" ?>> TX-1002 </option>
-                                        <option value="TX-1003" <?php if($TransactionId == "TX-1003") echo "selected" ?>> TX-1003 </option>
-                                        <option value="TX-1004" <?php if($TransactionId == "TX-1004") echo "selected" ?>> TX-1004 </option>
+                                        <?php foreach($payments as $row): ?>
+                                            <option value="<?php echo htmlspecialchars($row["id"]); ?>" <?php if($TransactionId == $row["id"]) echo "selected"; ?>>
+                                                <?php echo htmlspecialchars($row["id"]); ?>
+                                            </option>
+                                        <?php endforeach; ?>
                                     </select>
                                     <p id="TransactionError"> <?php echo $TransactionError ?> </p>
                                 </td>
@@ -119,42 +120,17 @@ include "../../Controller/ReviewPaymentsController.php";
                                 <th>Requested Refund</th>
                                 <th>Status</th>
                             </tr>
+                            <?php foreach($payments as $idx => $row): ?>
                             <tr>
-                                <td><a href="ReviewPayments.php?TransactionId=TX-1001">TX-1001</a></td>
-                                <td>ORD-2001</td>
-                                <td>Nadia Islam</td>
-                                <td>Rahim Uddin</td>
-                                <td>1500</td>
-                                <td>1500</td>
-                                <td id="TransactionStatus0" <?php if($TransactionStatus[0] != "Pending") echo 'style="color:green"' ?>><?php echo $TransactionStatus[0] ?></td>
+                                <td><a href="ReviewPayments.php?TransactionId=<?php echo urlencode($row["id"]); ?>"><?php echo htmlspecialchars($row["id"]); ?></a></td>
+                                <td><?php echo htmlspecialchars($row["orderId"]); ?></td>
+                                <td><?php echo htmlspecialchars($row["client"]); ?></td>
+                                <td><?php echo htmlspecialchars($row["freelancer"]); ?></td>
+                                <td><?php echo htmlspecialchars($row["amount"]); ?></td>
+                                <td><?php echo htmlspecialchars($row["refund"]); ?></td>
+                                <td id="TransactionStatus<?php echo (int) $idx; ?>" <?php if($row["complaintStatus"] != "Pending") echo 'style="color:green"' ?>><?php echo htmlspecialchars($row["complaintStatus"]); ?></td>
                             </tr>
-                            <tr>
-                                <td><a href="ReviewPayments.php?TransactionId=TX-1002">TX-1002</a></td>
-                                <td>ORD-2002</td>
-                                <td>Karim Hossain</td>
-                                <td>Sadia Rahman</td>
-                                <td>2000</td>
-                                <td>500</td>
-                                <td id="TransactionStatus1" <?php if($TransactionStatus[1] != "Pending") echo 'style="color:green"' ?>><?php echo $TransactionStatus[1] ?></td>
-                            </tr>
-                            <tr>
-                                <td><a href="ReviewPayments.php?TransactionId=TX-1003">TX-1003</a></td>
-                                <td>ORD-2003</td>
-                                <td>Mitu Akter</td>
-                                <td>Tanvir Ahmed</td>
-                                <td>800</td>
-                                <td>800</td>
-                                <td id="TransactionStatus2" <?php if($TransactionStatus[2] != "Pending") echo 'style="color:green"' ?>><?php echo $TransactionStatus[2] ?></td>
-                            </tr>
-                            <tr>
-                                <td><a href="ReviewPayments.php?TransactionId=TX-1004">TX-1004</a></td>
-                                <td>ORD-2004</td>
-                                <td>Farhana Yasmin</td>
-                                <td>Imran Hasan</td>
-                                <td>1200</td>
-                                <td>1200</td>
-                                <td id="TransactionStatus3" <?php if($TransactionStatus[3] != "Pending") echo 'style="color:green"' ?>><?php echo $TransactionStatus[3] ?></td>
-                            </tr>
+                            <?php endforeach; ?>
                         </table>
                     </div>
                 </div>

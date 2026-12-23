@@ -1,3 +1,6 @@
+<?php
+session_start();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,7 +15,7 @@
 <body class="home-page">
     <header class="home-header">
         <div class="home-header-inner">
-            <a class="home-brand" href="index.html" aria-label="SkillBridge BD home">
+            <a class="home-brand" href="index.php" aria-label="SkillBridge BD home">
                 <span class="home-brand-mark" aria-hidden="true">SB</span>
                 <span class="home-brand-copy">
                     <strong>SkillBridge BD</strong>
@@ -20,11 +23,11 @@
                 </span>
             </a>
             <nav class="topnav" aria-label="Main navigation">
-                <a href="index.html" class="active" aria-current="page">Home</a>
+                <a href="index.php" class="active" aria-current="page">Home</a>
                 <a href="Freelancer/View/Pages/FreelancerLogin.php">Freelancer Portal</a>
-                <a href="Client/ClientLogin.html">Client Portal</a>
+                <a href="Client/View/Pages/ClientLogin.php">Client Portal</a>
                 <a href="Admin/View/Pages/AdminLogin.php">Admin Portal</a>
-                <a href="Moderator/Moderator.html">Moderator</a>
+                <a href="Moderator/View/Pages/ModeratorLogin.php">Moderator Portal</a>
             </nav>
         </div>
     </header>
@@ -55,19 +58,19 @@
                     <p class="user-card-kicker">For businesses</p>
                     <h3>Client</h3>
                     <p>Discover local talent and commission work for your business.</p>
-                    <button class="user-btn" type="button" data-role="client">Client Portal</button>
+                    <a class="button" href="Client/View/Pages/ClientLogin.php">Open Client Portal</a>
                 </article>
                 <article class="user-card admin">
                     <p class="user-card-kicker">For platform operations</p>
                     <h3>Admin</h3>
                     <p>Manage accounts, marketplace operations, and platform settings.</p>
-                    <button class="user-btn" type="button" data-role="admin">Admin Portal</button>
+                    <a class="button" href="Admin/View/Pages/AdminLogin.php">Open Admin Portal</a>
                 </article>
                 <article class="user-card moderator">
                     <p class="user-card-kicker">For community care</p>
                     <h3>Moderator</h3>
                     <p>Review marketplace content and help keep the community safe.</p>
-                    <a class="button" href="Moderator/Moderator.html">Moderator Portal</a>
+                    <a class="button" href="Moderator/View/Pages/ModeratorLogin.php">Open Moderator Portal</a>
                 </article>
             </div>
         </section>
