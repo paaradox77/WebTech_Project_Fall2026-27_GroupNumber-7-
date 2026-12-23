@@ -65,7 +65,7 @@ function validateCategoryStatus()
 
 function validateCategorySkills()
 {
-    return validateCheckbox("categorySkills", "categorySkillsError", "related skill", 1);
+    return validateCheckbox("categorySkills[]", "categorySkillsError", "related skill", 1);
 }
 
 function validateDescription()
@@ -88,18 +88,13 @@ function validateDepartmentForm()
     let isValid = validCode && validName && validLead && validMin && validMax &&
                   validStatus && validSkills && validDescription;
 
-    if (isValid)
-    {
-        let name = safeText(document.getElementById("deptName").value.trim());
-        let code = document.getElementById("deptCode").value.trim().toUpperCase();
-        showResult(true, "Category " + name + " (" + code + ") passed all validation checks!");
-    }
-    else
+    if (!isValid)
     {
         showResult(false);
+        return false;
     }
 
-    return false;   // validation-only project: no server yet
+    return true;
 }
 
 // Called by oninput on the description box
