@@ -26,24 +26,13 @@ function validateAdminLogin()
 
     let isValid = validAdminID && validPassword && validCaptcha;
 
-    if (isValid)
-    {
-        let adminID = document.getElementById("adminId").value.trim().toUpperCase();
-        let message = "Login details for " + adminID + " are valid!";
-
-        if (document.getElementById("rememberMe").checked)
-        {
-            message = message + " (Remember me is ON)";
-        }
-
-        showResult(true, message);
-    }
-    else
+    if (!isValid)
     {
         showResult(false);
+        return false;
     }
 
-    return false;   //Need Server setup
+    return true;
 }
 
 function toggleAdminPassword()
