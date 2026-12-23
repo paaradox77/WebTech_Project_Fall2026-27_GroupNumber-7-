@@ -21,7 +21,7 @@ include "../../Controller/SubmitProposalController.php";
     </nav>
 
     <div class="container">
-        <p class="page-kicker">Freelancer Portal</p>
+        <p class="page-kicker">Freelancer Portal · <?php echo htmlspecialchars($_SESSION["freelancer_name"] . " (" . $_SESSION["freelancer_code"] . ")"); ?></p>
         <h2>Submit Project Proposal</h2>
         <?php if ($successMsg !== ""): ?>
             <p class="success-msg"><?php echo htmlspecialchars($successMsg); ?></p>
