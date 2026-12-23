@@ -22,13 +22,13 @@ A Bangladesh-focused multi-tier freelancing marketplace web application built fo
 ```text
 WebTech_Project_Fall2026-27_GroupNumber-7-/
 │
-├── index.html                          # Homepage with role portal links
+├── index.html                          
 ├── README.md
 ├── TASKS.md
 ├── WORK_DISTRIBUTION.md
 │
 ├── Design/
-│   ├── Style.css                       # Shared homepage & module theme styles
+│   ├── Style.css                       
 │   ├── Admin.css
 │   └── Moderator.css
 │
@@ -40,7 +40,7 @@ WebTech_Project_Fall2026-27_GroupNumber-7-/
 │   ├── Index.js
 │   └── Moderator.js
 │
-├── Freelancer/                         # [PHP MVC - Complete]
+├── Freelancer/                         
 │   ├── Controller/
 │   │   ├── BrowseProjectsController.php
 │   │   ├── CreateServiceController.php
@@ -69,7 +69,7 @@ WebTech_Project_Fall2026-27_GroupNumber-7-/
 │       ├── activity.json
 │       └── uploads/
 │
-├── Moderator/                          # [PHP MVC - Implemented]
+├── Moderator/                          
 │   ├── Controller/
 │   │   ├── LogoutController.php
 │   │   ├── ManageDisputesController.php
@@ -89,7 +89,7 @@ WebTech_Project_Fall2026-27_GroupNumber-7-/
 │           ├── ReviewPayments.php
 │           └── ReviewReports.php
 │
-├── Client/                             # [HTML/JS - Pending PHP MVC]
+├── Client/                            
 │   ├── ClientLogin.html
 │   ├── ClientRegistration.html
 │   ├── HireFreelancer.html
@@ -97,7 +97,7 @@ WebTech_Project_Fall2026-27_GroupNumber-7-/
 │   ├── PostProject.html
 │   └── JS/
 │
-└── Admin/                              # [HTML/JS - Pending PHP MVC]
+└── Admin/                              
     ├── AddStaff.html
     ├── AdminLogin.html
     ├── AdminRegistration.html
