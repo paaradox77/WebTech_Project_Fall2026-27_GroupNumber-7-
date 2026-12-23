@@ -1,90 +1,22 @@
 <?php
 session_start();
 require_once __DIR__ . "/../Model/db.php";
-
-function validateFullName(string $fullName): string
-{
-    if ($fullName === "" || strlen($fullName) < 3) {
-        return "Full name must be at least 3 characters.";
-    }
-    return "";
-}
-
-function validateEmail(string $email): string
-{
-    if ($email === "") {
-        return "Email is required.";
-    }
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        return "Invalid email format.";
-    }
-    return "";
-}
-
-function validatePhone(string $phone): string
-{
-    if ($phone === "") {
-        return "Phone number is required.";
-    }
-    if (!preg_match("/^01[3-9][0-9]{8}$/", $phone)) {
-        return "Enter a valid Bangladesh phone number (e.g., 01712345678).";
-    }
-    return "";
-}
-
-function validateDob(string $dob): string
-{
-    if ($dob === "") {
-        return "Date of birth is required.";
-    }
-    $birthDate = DateTime::createFromFormat("Y-m-d", $dob);
-    $today = new DateTime();
-    if (!$birthDate || $birthDate > $today) {
-        return "Enter a valid date of birth.";
-    }
-    if ($today->diff($birthDate)->y < 18) {
-        return "Freelancer must be at least 18 years old.";
-    }
-    return "";
-}
-
-function validateRegPassword(string $password): string
-{
-    if ($password === "") {
-        return "Password is required.";
-    }
-    if (strlen($password) < 6 || !preg_match("/[A-Za-z]/", $password) || !preg_match("/[0-9]/", $password)) {
-        return "Password must be 6+ characters with at least one letter and one number.";
-    }
-    return "";
-}
-
-function validateConfirmPassword(string $password, string $confirm): string
-{
-    if ($confirm === "") {
-        return "Please confirm your password.";
-    }
-    if ($password !== $confirm) {
-        return "Passwords do not match.";
-    }
-    return "";
-}
+require_once __DIR__ . "/../Model/activity.php";
 
 if (isset($_POST["checkEmail"])) {
-    header("Content-Type: text/html; charset=utf-8");
+    header("Content-Type: application/json; charset=utf-8");
     $checkEmail = trim($_POST["email"] ?? "");
-    $err = validateEmail($checkEmail);
 
-    if ($err !== "") {
-        echo '<span class="ajax-msg err">' . htmlspecialchars($err) . "</span>";
+    if ($checkEmail === "" || !filter_var($checkEmail, FILTER_VALIDATE_EMAIL)) {
+        echo json_encode(["available" => false, "message" => "Enter a valid email address."]);
         exit;
     }
 
     $db = new Database();
     if ($db->emailExists($checkEmail)) {
-        echo '<span class="ajax-msg err">Email is already registered.</span>';
+        echo json_encode(["available" => false, "message" => "Email is already registered."]);
     } else {
-        echo '<span class="ajax-msg ok">Email is available.</span>';
+        echo json_encode(["available" => true, "message" => "Email is available."]);
     }
     exit;
 }
@@ -113,13 +45,49 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
     $confirmPass = $_POST["confirmPass"] ?? "";
     $terms = isset($_POST["terms"]);
 
-    $nameErr = validateFullName($fullName);
-    $emailErr = validateEmail($email);
-    $phoneErr = validatePhone($phone);
-    $dobErr = validateDob($dob);
-    $passErr = validateRegPassword($regPass);
-    $confErr = validateConfirmPassword($regPass, $confirmPass);
-    $termsErr = $terms ? "" : "You must agree to the terms and conditions.";
+    if ($fullName === "" || strlen($fullName) < 3) {
+        $nameErr = "Full name must be at least 3 characters.";
+    }
+
+    if ($email === "") {
+        $emailErr = "Email is required.";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $emailErr = "Invalid email format.";
+    }
+
+    if ($phone === "") {
+        $phoneErr = "Phone number is required.";
+    } elseif (!preg_match("/^01[3-9][0-9]{8}$/", $phone)) {
+        $phoneErr = "Enter a valid Bangladesh phone number (e.g., 01712345678).";
+    }
+
+    if ($dob === "") {
+        $dobErr = "Date of birth is required.";
+    } else {
+        $birthDate = DateTime::createFromFormat("Y-m-d", $dob);
+        $today = new DateTime();
+        if (!$birthDate || $birthDate > $today) {
+            $dobErr = "Enter a valid date of birth.";
+        } elseif ($today->diff($birthDate)->y < 18) {
+            $dobErr = "Freelancer must be at least 18 years old.";
+        }
+    }
+
+    if ($regPass === "") {
+        $passErr = "Password is required.";
+    } elseif (strlen($regPass) < 6 || !preg_match("/[A-Za-z]/", $regPass) || !preg_match("/[0-9]/", $regPass)) {
+        $passErr = "Password must be 6+ characters with at least one letter and one number.";
+    }
+
+    if ($confirmPass === "") {
+        $confErr = "Please confirm your password.";
+    } elseif ($regPass !== $confirmPass) {
+        $confErr = "Passwords do not match.";
+    }
+
+    if (!$terms) {
+        $termsErr = "You must agree to the terms and conditions.";
+    }
 
     if ($nameErr === "" && $emailErr === "" && $phoneErr === "" && $dobErr === "" && $passErr === "" && $confErr === "" && $termsErr === "") {
         $db = new Database();
@@ -128,6 +96,12 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
         } else {
             $code = $db->registerFreelancer($fullName, $email, $phone, $dob, $regPass);
             if ($code !== null) {
+                appendFreelancerActivity([
+                    "event" => "freelancer_registered",
+                    "freelancer_code" => $code,
+                    "email" => $email,
+                    "timestamp" => date(DATE_ATOM),
+                ]);
                 $successMsg = "Registration successful! Your Freelancer ID is {$code}. You can now log in.";
                 $fullName = $email = $phone = $dob = "";
                 $terms = false;

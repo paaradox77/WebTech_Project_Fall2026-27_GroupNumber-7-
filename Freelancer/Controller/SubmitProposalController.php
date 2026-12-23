@@ -1,49 +1,11 @@
 <?php
 session_start();
 require_once __DIR__ . "/../Model/db.php";
+require_once __DIR__ . "/../Model/activity.php";
 
 if (!isset($_SESSION["freelancer_id"])) {
     header("Location: FreelancerLogin.php");
     exit;
-}
-
-function validateCoverLetter(string $coverLetter): string
-{
-    if (strlen($coverLetter) < 50) {
-        return "Cover letter must be at least 50 characters.";
-    }
-    return "";
-}
-
-function validateProposedPrice(string $price, ?array $selectedProject): string
-{
-    if ($price === "" || !is_numeric($price) || (float) $price <= 0) {
-        return "Proposed price must be greater than 0.";
-    }
-    if ($selectedProject !== null) {
-        $minB = (float) $selectedProject["min_budget"];
-        $maxB = (float) $selectedProject["max_budget"];
-        if ((float) $price < $minB || (float) $price > $maxB) {
-            return "Proposed price must be between {$minB} and {$maxB} BDT.";
-        }
-    }
-    return "";
-}
-
-function validateDeliveryDays(string $days): string
-{
-    if ($days === "" || !ctype_digit($days) || (int) $days < 1 || (int) $days > 90) {
-        return "Delivery days must be between 1 and 90.";
-    }
-    return "";
-}
-
-function validatePortfolioUrl(string $url): string
-{
-    if ($url === "" || !filter_var($url, FILTER_VALIDATE_URL)) {
-        return "Please enter a valid portfolio URL (e.g., https://example.com).";
-    }
-    return "";
 }
 
 $db = new Database();
@@ -81,10 +43,27 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
         }
     }
 
-    $coverErr = validateCoverLetter($coverLetter);
-    $priceErr = validateProposedPrice($proposedPrice, $selectedProject);
-    $daysErr = validateDeliveryDays($deliveryDays);
-    $urlErr = validatePortfolioUrl($portfolioUrl);
+    if (strlen($coverLetter) < 50) {
+        $coverErr = "Cover letter must be at least 50 characters.";
+    }
+
+    if ($proposedPrice === "" || !is_numeric($proposedPrice) || (float) $proposedPrice <= 0) {
+        $priceErr = "Proposed price must be greater than 0.";
+    } elseif ($selectedProject !== null) {
+        $minB = (float) $selectedProject["min_budget"];
+        $maxB = (float) $selectedProject["max_budget"];
+        if ((float) $proposedPrice < $minB || (float) $proposedPrice > $maxB) {
+            $priceErr = "Proposed price must be between {$minB} and {$maxB} BDT.";
+        }
+    }
+
+    if ($deliveryDays === "" || !ctype_digit($deliveryDays) || (int) $deliveryDays < 1 || (int) $deliveryDays > 90) {
+        $daysErr = "Delivery days must be between 1 and 90.";
+    }
+
+    if ($portfolioUrl === "" || !filter_var($portfolioUrl, FILTER_VALIDATE_URL)) {
+        $urlErr = "Please enter a valid portfolio URL (e.g., https://example.com).";
+    }
 
     if ($projectErr === "" && $coverErr === "" && $priceErr === "" && $daysErr === "" && $urlErr === "") {
         $ok = $db->submitProposal(
@@ -97,6 +76,13 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
         );
 
         if ($ok) {
+            appendFreelancerActivity([
+                "event" => "proposal_submitted",
+                "freelancer_id" => (int) $_SESSION["freelancer_id"],
+                "project_id" => (int) $projectId,
+                "proposed_price" => (float) $proposedPrice,
+                "timestamp" => date(DATE_ATOM),
+            ]);
             $successMsg = "Proposal submitted successfully!";
             $coverLetter = $proposedPrice = $deliveryDays = $portfolioUrl = "";
         } else {

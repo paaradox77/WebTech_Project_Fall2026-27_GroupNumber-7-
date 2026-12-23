@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
         button.addEventListener("click", function () {
             var role = button.dataset.role;
             var destinations = {
-                freelancer: "Freelancer/FreelancerLogin.html",
+                freelancer: "Freelancer/View/Pages/FreelancerLogin.php",
                 client: "Client/ClientLogin.html",
                 admin: "Admin/AdminLogin.html"
             };

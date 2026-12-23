@@ -22,6 +22,9 @@ include "../../Controller/FreelancerLoginController.php";
     <div class="container">
         <p class="page-kicker">Freelancer Portal</p>
         <h2>Freelancer Login</h2>
+        <?php if ($successMsg !== ""): ?>
+            <p class="success-msg"><?php echo htmlspecialchars($successMsg); ?></p>
+        <?php endif; ?>
 
         <form id="loginForm" method="post" action="">
             <div class="form-group">
@@ -41,7 +44,7 @@ include "../../Controller/FreelancerLoginController.php";
                 <label for="remember">Remember Me</label>
             </div>
 
-            <button type="submit" id="submitBtn" <?php if ($lockoutMsg !== "") echo "disabled"; ?>>Login</button>
+            <button type="submit" id="submitBtn">Login</button>
             <?php if ($lockoutMsg !== ""): ?>
                 <p id="lockoutMsg" class="error-msg"><?php echo htmlspecialchars($lockoutMsg); ?></p>
             <?php endif; ?>

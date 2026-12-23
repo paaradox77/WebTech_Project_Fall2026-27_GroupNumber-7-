@@ -2,32 +2,11 @@
 session_start();
 require_once __DIR__ . "/../Model/db.php";
 
-function validateIdentifier(string $identifier): string
-{
-    if ($identifier === "") {
-        return "Email or Freelancer ID is required.";
-    }
-    if (!filter_var($identifier, FILTER_VALIDATE_EMAIL) && !preg_match("/^FRE-[0-9]{4}$/", $identifier)) {
-        return "Enter a valid email or Freelancer ID (e.g., FRE-1001).";
-    }
-    return "";
-}
-
-function validateLoginPassword(string $password): string
-{
-    if ($password === "") {
-        return "Password is required.";
-    }
-    if (strlen($password) < 6) {
-        return "Password must be at least 6 characters.";
-    }
-    return "";
-}
-
 $identifier = "";
 $identifierError = "";
 $passwordError = "";
 $lockoutMsg = "";
+$successMsg = "";
 $remember = false;
 
 if (isset($_COOKIE["remember_freelancer"])) {
@@ -51,8 +30,17 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST" && $lockoutMsg === "") {
     $password = $_POST["password"] ?? "";
     $remember = isset($_POST["remember"]);
 
-    $identifierError = validateIdentifier($identifier);
-    $passwordError = validateLoginPassword($password);
+    if ($identifier === "") {
+        $identifierError = "Email or Freelancer ID is required.";
+    } elseif (!filter_var($identifier, FILTER_VALIDATE_EMAIL) && !preg_match("/^FRE-[0-9]{4}$/", $identifier)) {
+        $identifierError = "Enter a valid email or Freelancer ID (e.g., FRE-1001).";
+    }
+
+    if ($password === "") {
+        $passwordError = "Password is required.";
+    } elseif (strlen($password) < 6) {
+        $passwordError = "Password must be at least 6 characters.";
+    }
 
     if ($identifierError === "" && $passwordError === "") {
         $db = new Database();

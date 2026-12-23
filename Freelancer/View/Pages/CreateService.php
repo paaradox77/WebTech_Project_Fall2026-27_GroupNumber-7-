@@ -21,7 +21,7 @@ include "../../Controller/CreateServiceController.php";
     </nav>
 
     <div class="container">
-        <p class="page-kicker">Freelancer Portal · <?php echo htmlspecialchars($_SESSION["freelancer_name"] . " (" . $_SESSION["freelancer_code"] . ")"); ?></p>
+        <p class="page-kicker">Freelancer Portal</p>
         <h2>Create a New Service</h2>
         <?php if ($successMsg !== ""): ?>
             <p class="success-msg"><?php echo htmlspecialchars($successMsg); ?></p>

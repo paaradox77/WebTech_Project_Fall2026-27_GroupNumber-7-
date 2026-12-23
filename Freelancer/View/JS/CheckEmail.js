@@ -7,7 +7,7 @@ function checkEmailAvailability() {
 
     var email = emailInput.value.trim();
     if (email === "") {
-        responseEl.innerHTML = "";
+        responseEl.textContent = "";
         return;
     }
 
@@ -15,9 +15,17 @@ function checkEmailAvailability() {
     xhttp.onreadystatechange = function () {
         if (this.readyState === 4) {
             if (this.status === 200) {
-                responseEl.innerHTML = this.responseText;
+                try {
+                    var data = JSON.parse(this.responseText);
+                    responseEl.textContent = data.message || "";
+                    responseEl.className = data.available ? "ajax-msg ok" : "ajax-msg err";
+                } catch (e) {
+                    responseEl.textContent = "Invalid server response.";
+                    responseEl.className = "ajax-msg err";
+                }
             } else {
-                responseEl.innerHTML = '<span class="ajax-msg err">Error checking email.</span>';
+                responseEl.textContent = "Error checking email.";
+                responseEl.className = "ajax-msg err";
             }
         }
     };
