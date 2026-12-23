@@ -7,12 +7,10 @@ if(!isset($_SESSION["loged_in"]))
         exit();
     }
 
-$payments = [
-    ["id" => "TX-1001", "orderId" => "ORD-2001", "client" => "Nadia Islam", "freelancer" => "Rahim Uddin", "amount" => 1500, "status" => "Completed", "refund" => 1500],
-    ["id" => "TX-1002", "orderId" => "ORD-2002", "client" => "Karim Hossain", "freelancer" => "Sadia Rahman", "amount" => 2000, "status" => "Completed", "refund" => 500],
-    ["id" => "TX-1003", "orderId" => "ORD-2003", "client" => "Mitu Akter", "freelancer" => "Tanvir Ahmed", "amount" => 800, "status" => "Pending", "refund" => 800],
-    ["id" => "TX-1004", "orderId" => "ORD-2004", "client" => "Farhana Yasmin", "freelancer" => "Imran Hasan", "amount" => 1200, "status" => "Failed", "refund" => 1200]
-];
+include "../../Model/db.php";
+
+$db = new Database();
+$payments = $db->getPayments();
 
 if(!isset($_SESSION["TransactionStatus"]))
     {

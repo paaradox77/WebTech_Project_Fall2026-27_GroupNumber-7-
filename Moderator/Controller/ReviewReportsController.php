@@ -7,12 +7,10 @@ if(!isset($_SESSION["loged_in"]))
         exit();
     }
 
-$reports = [
-    ["id" => "RP-101", "reporter" => "Nadia Islam", "reportedUser" => "Tanvir Ahmed", "category" => "Fake profile", "description" => "The profile photo and name look copied from another person.", "evidence" => "https://example.com/evidence/101"],
-    ["id" => "RP-102", "reporter" => "Karim Hossain", "reportedUser" => "Imran Hasan", "category" => "Harassment", "description" => "Sent rude messages after the order was cancelled.", "evidence" => "https://example.com/evidence/102"],
-    ["id" => "RP-103", "reporter" => "Sadia Rahman", "reportedUser" => "Mitu Akter", "category" => "Scam", "description" => "Asked to be paid outside the platform.", "evidence" => ""],
-    ["id" => "RP-104", "reporter" => "Rahim Uddin", "reportedUser" => "Farhana Yasmin", "category" => "Inappropriate content", "description" => "A product photo was not suitable.", "evidence" => "https://example.com/evidence/104"]
-];
+include "../../Model/db.php";
+
+$db = new Database();
+$reports = $db->getReports();
 
 if(!isset($_SESSION["ReportStatus"]))
     {

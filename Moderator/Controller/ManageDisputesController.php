@@ -7,12 +7,10 @@ if(!isset($_SESSION["loged_in"]))
         exit();
     }
 
-$orders = [
-    ["id" => "ORD-2001", "client" => "Nadia Islam", "freelancer" => "Rahim Uddin", "category" => "Late Delivery", "description" => "The work came one week after the agreed date.", "evidence" => "https://example.com/chat/2001"],
-    ["id" => "ORD-2002", "client" => "Karim Hossain", "freelancer" => "Sadia Rahman", "category" => "Work Quality", "description" => "The logo does not match the design brief.", "evidence" => "https://example.com/files/2002"],
-    ["id" => "ORD-2003", "client" => "Mitu Akter", "freelancer" => "Tanvir Ahmed", "category" => "Incomplete Work", "description" => "Only 3 of the 5 pages were delivered.", "evidence" => ""],
-    ["id" => "ORD-2004", "client" => "Farhana Yasmin", "freelancer" => "Imran Hasan", "category" => "Communication Problem", "description" => "The freelancer has not replied for two weeks.", "evidence" => "https://example.com/chat/2004"]
-];
+include "../../Model/db.php";
+
+$db = new Database();
+$orders = $db->getOrders();
 
 if(!isset($_SESSION["DisputeStatus"]))
     {
