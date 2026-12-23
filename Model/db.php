@@ -26,15 +26,28 @@ class MainDatabase
         $row = $stmt->get_result()->fetch_assoc();
         $stmt->close();
 
+        $num = $row ? (int) $row["next_value"] : 1001;
+
+        $check = $conn->prepare("SELECT 1 FROM users WHERE username = ? LIMIT 1");
+        while (true) {
+            $candidate = $prefix . "-" . $num;
+            $check->bind_param("s", $candidate);
+            $check->execute();
+            $exists = $check->get_result()->num_rows > 0;
+            if (!$exists) {
+                break;
+            }
+            $num++;
+        }
+        $check->close();
+
+        $next = $num + 1;
         if ($row) {
-            $num = (int) $row["next_value"];
-            $upd = $conn->prepare("UPDATE code_sequences SET next_value = next_value + 1 WHERE prefix = ?");
-            $upd->bind_param("s", $prefix);
+            $upd = $conn->prepare("UPDATE code_sequences SET next_value = ? WHERE prefix = ?");
+            $upd->bind_param("is", $next, $prefix);
             $upd->execute();
             $upd->close();
         } else {
-            $num = 1001;
-            $next = $num + 1;
             $ins = $conn->prepare("INSERT INTO code_sequences (prefix, next_value) VALUES (?, ?)");
             $ins->bind_param("si", $prefix, $next);
             $ins->execute();

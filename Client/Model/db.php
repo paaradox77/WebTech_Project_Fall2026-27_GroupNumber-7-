@@ -5,6 +5,7 @@ require_once __DIR__ . "/../../Model/db.php";
 class Database
 {
     private $conn;
+    public $lastError = "";
 
     public function __construct()
     {
@@ -88,8 +89,21 @@ class Database
         return $exist;
     }
 
+    public function phoneExist($phone)
+    {
+        $sql = "SELECT id FROM users WHERE phone = ?";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("s", $phone);
+        $stmt->execute();
+        $stmt->store_result();
+        $exist = $stmt->num_rows() > 0;
+        $stmt->close();
+        return $exist;
+    }
+
     public function createClient($name, $email, $phone, $company, $password)
     {
+        $this->lastError = "";
         $hashpassword = password_hash($password, PASSWORD_DEFAULT);
         $this->conn->begin_transaction();
         try {
@@ -110,6 +124,7 @@ class Database
             return true;
         } catch (mysqli_sql_exception $e) {
             $this->conn->rollback();
+            $this->lastError = $e->getMessage();
             return false;
         }
     }

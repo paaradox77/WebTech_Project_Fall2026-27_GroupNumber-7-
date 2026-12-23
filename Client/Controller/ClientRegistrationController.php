@@ -64,6 +64,11 @@ if($db->emailExist($Email))
         sendHtml(400, ["ok" => false, "errors" => ["email" => "This email is already registered."]]);
     }
 
+if($db->phoneExist($Phone))
+    {
+        sendHtml(400, ["ok" => false, "errors" => ["phone" => "This mobile number is already registered."]]);
+    }
+
 $companyValue = $Company == "" ? null : $Company;
 
 if($db->createClient($FullName, $Email, $Phone, $companyValue, $Password))
@@ -71,5 +76,5 @@ if($db->createClient($FullName, $Email, $Phone, $companyValue, $Password))
         sendHtml(201, ["ok" => true, "message" => "Account created successfully. You can login now."]);
     }
 
-sendHtml(400, ["ok" => false, "error" => "Registration failed. Please try again."]);
+sendHtml(400, ["ok" => false, "error" => $db->lastError != "" ? "Registration failed: " . $db->lastError : "Registration failed. Please try again."]);
 ?>

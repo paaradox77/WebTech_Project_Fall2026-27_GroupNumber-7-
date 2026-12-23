@@ -10,13 +10,24 @@ function validateFullName(string $fullName): string
     return "";
 }
 
+function validateFreelancerId(string $freelancerId): string
+{
+    if ($freelancerId === "") {
+        return "Freelancer ID is required.";
+    }
+    if (!preg_match("/^FRE-[0-9]{4}$/", $freelancerId)) {
+        return "Freelancer ID must follow the format FRE-1234 (4 digits).";
+    }
+    return "";
+}
+
 function validateEmail(string $email): string
 {
     if ($email === "") {
         return "Email is required.";
     }
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        return "Invalid email format.";
+        return "Invalid email format (e.g., name@example.com).";
     }
     return "";
 }
@@ -27,7 +38,7 @@ function validatePhone(string $phone): string
         return "Phone number is required.";
     }
     if (!preg_match("/^01[3-9][0-9]{8}$/", $phone)) {
-        return "Enter a valid Bangladesh phone number (e.g., 01712345678).";
+        return "Enter a valid 11-digit Bangladesh number (e.g., 01712345678).";
     }
     return "";
 }
@@ -70,9 +81,28 @@ function validateConfirmPassword(string $password, string $confirm): string
     return "";
 }
 
+if (isset($_POST["checkFreelancerId"])) {
+    header("Content-Type: text/html; charset=utf-8");
+    $checkId = strtoupper(trim($_POST["freelancerId"] ?? ""));
+    $err = validateFreelancerId($checkId);
+
+    if ($err !== "") {
+        echo '<span class="ajax-msg err">' . htmlspecialchars($err) . "</span>";
+        exit;
+    }
+
+    $db = new Database();
+    if ($db->freelancerIdExists($checkId)) {
+        echo '<span class="ajax-msg err">This Freelancer ID is already registered.</span>';
+    } else {
+        echo '<span class="ajax-msg ok">Freelancer ID is available.</span>';
+    }
+    exit;
+}
+
 if (isset($_POST["checkEmail"])) {
     header("Content-Type: text/html; charset=utf-8");
-    $checkEmail = trim($_POST["email"] ?? "");
+    $checkEmail = strtolower(trim($_POST["email"] ?? ""));
     $err = validateEmail($checkEmail);
 
     if ($err !== "") {
@@ -90,12 +120,14 @@ if (isset($_POST["checkEmail"])) {
 }
 
 $fullName = "";
+$freelancerId = "";
 $email = "";
 $phone = "";
 $dob = "";
 $terms = false;
 
 $nameErr = "";
+$idErr = "";
 $emailErr = "";
 $phoneErr = "";
 $dobErr = "";
@@ -106,7 +138,8 @@ $successMsg = "";
 
 if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
     $fullName = trim($_POST["fullName"] ?? "");
-    $email = trim($_POST["email"] ?? "");
+    $freelancerId = strtoupper(trim($_POST["freelancerId"] ?? ""));
+    $email = strtolower(trim($_POST["email"] ?? ""));
     $phone = trim($_POST["phone"] ?? "");
     $dob = trim($_POST["dob"] ?? "");
     $regPass = $_POST["regPass"] ?? "";
@@ -114,6 +147,7 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
     $terms = isset($_POST["terms"]);
 
     $nameErr = validateFullName($fullName);
+    $idErr = validateFreelancerId($freelancerId);
     $emailErr = validateEmail($email);
     $phoneErr = validatePhone($phone);
     $dobErr = validateDob($dob);
@@ -121,18 +155,25 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") === "POST") {
     $confErr = validateConfirmPassword($regPass, $confirmPass);
     $termsErr = $terms ? "" : "You must agree to the terms and conditions.";
 
-    if ($nameErr === "" && $emailErr === "" && $phoneErr === "" && $dobErr === "" && $passErr === "" && $confErr === "" && $termsErr === "") {
+    if ($nameErr === "" && $idErr === "" && $emailErr === "" && $phoneErr === "" && $dobErr === "" && $passErr === "" && $confErr === "" && $termsErr === "") {
         $db = new Database();
+        if ($db->freelancerIdExists($freelancerId)) {
+            $idErr = "This Freelancer ID is already registered.";
+        }
         if ($db->emailExists($email)) {
             $emailErr = "This email is already registered.";
-        } else {
-            $code = $db->registerFreelancer($fullName, $email, $phone, $dob, $regPass);
-            if ($code !== null) {
-                $successMsg = "Registration successful! Your Freelancer ID is {$code}. You can now log in.";
-                $fullName = $email = $phone = $dob = "";
+        }
+        if ($db->phoneExists($phone)) {
+            $phoneErr = "This phone number is already registered.";
+        }
+
+        if ($idErr === "" && $emailErr === "" && $phoneErr === "") {
+            if ($db->registerFreelancer($freelancerId, $fullName, $email, $phone, $dob, $regPass)) {
+                $successMsg = "Registration successful! Your Freelancer ID is {$freelancerId}. You can now log in.";
+                $fullName = $freelancerId = $email = $phone = $dob = "";
                 $terms = false;
             } else {
-                $nameErr = "Registration failed. Please try again.";
+                $nameErr = "Registration failed. " . ($db->lastError !== "" ? "Check database setup (skillbridge.sql)." : "Please try again.");
             }
         }
     }

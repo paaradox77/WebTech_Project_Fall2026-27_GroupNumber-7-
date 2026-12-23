@@ -4,6 +4,7 @@ require_once __DIR__ . "/../../Model/db.php";
 class Database
 {
     private mysqli $conn;
+    public string $lastError = "";
 
     public function __construct()
     {
@@ -28,18 +29,39 @@ class Database
         return $exists;
     }
 
-    public function registerFreelancer(string $fullName, string $email, string $phone, string $dob, string $password): ?string
+    public function freelancerIdExists(string $freelancerCode): bool
     {
+        $stmt = $this->conn->prepare("SELECT id FROM users WHERE username = ?");
+        $stmt->bind_param("s", $freelancerCode);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $exists = $result->num_rows > 0;
+        $stmt->close();
+        return $exists;
+    }
+
+    public function phoneExists(string $phone): bool
+    {
+        $stmt = $this->conn->prepare("SELECT id FROM users WHERE phone = ?");
+        $stmt->bind_param("s", $phone);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $exists = $result->num_rows > 0;
+        $stmt->close();
+        return $exists;
+    }
+
+    public function registerFreelancer(string $freelancerCode, string $fullName, string $email, string $phone, string $dob, string $password): bool
+    {
+        $this->lastError = "";
         $hash = password_hash($password, PASSWORD_DEFAULT);
 
         $this->conn->begin_transaction();
         try {
-            $code = MainDatabase::nextCode($this->conn, "FRE");
-
             $stmt = $this->conn->prepare(
                 "INSERT INTO users (username, role, name, email, phone, password, status) VALUES (?, 'freelancer', ?, ?, ?, ?, 'active')"
             );
-            $stmt->bind_param("sssss", $code, $fullName, $email, $phone, $hash);
+            $stmt->bind_param("sssss", $freelancerCode, $fullName, $email, $phone, $hash);
             $stmt->execute();
             $userId = (int) $this->conn->insert_id;
             $stmt->close();
@@ -52,10 +74,11 @@ class Database
             $prof->close();
 
             $this->conn->commit();
-            return $code;
+            return true;
         } catch (mysqli_sql_exception $e) {
             $this->conn->rollback();
-            return null;
+            $this->lastError = $e->getMessage();
+            return false;
         }
     }
 

@@ -7,7 +7,7 @@ function checkEmailAvailability() {
 
     var email = emailInput.value.trim();
     if (email === "") {
-        responseEl.textContent = "";
+        responseEl.innerHTML = "";
         return;
     }
 
@@ -15,17 +15,9 @@ function checkEmailAvailability() {
     xhttp.onreadystatechange = function () {
         if (this.readyState === 4) {
             if (this.status === 200) {
-                try {
-                    var data = JSON.parse(this.responseText);
-                    responseEl.textContent = data.message || "";
-                    responseEl.className = data.available ? "ajax-msg ok" : "ajax-msg err";
-                } catch (e) {
-                    responseEl.textContent = "Invalid server response.";
-                    responseEl.className = "ajax-msg err";
-                }
+                responseEl.innerHTML = this.responseText;
             } else {
-                responseEl.textContent = "Error checking email.";
-                responseEl.className = "ajax-msg err";
+                responseEl.innerHTML = '<span class="ajax-msg err">Error checking email.</span>';
             }
         }
     };
@@ -33,4 +25,33 @@ function checkEmailAvailability() {
     xhttp.open("POST", "../../Controller/FreelancerRegistrationController.php", true);
     xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
     xhttp.send("checkEmail=1&email=" + encodeURIComponent(email));
+}
+
+function checkFreelancerIdAvailability() {
+    var idInput = document.getElementById("freelancerId");
+    var responseEl = document.getElementById("freelancerIdAjaxMsg");
+    if (!idInput || !responseEl) {
+        return;
+    }
+
+    var freelancerId = idInput.value.trim();
+    if (freelancerId === "") {
+        responseEl.innerHTML = "";
+        return;
+    }
+
+    var xhttp = new XMLHttpRequest();
+    xhttp.onreadystatechange = function () {
+        if (this.readyState === 4) {
+            if (this.status === 200) {
+                responseEl.innerHTML = this.responseText;
+            } else {
+                responseEl.innerHTML = '<span class="ajax-msg err">Error checking Freelancer ID.</span>';
+            }
+        }
+    };
+
+    xhttp.open("POST", "../../Controller/FreelancerRegistrationController.php", true);
+    xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhttp.send("checkFreelancerId=1&freelancerId=" + encodeURIComponent(freelancerId));
 }
