@@ -1,24 +1,41 @@
-# Project Tasks
+# Project Tasks — Final Term (PHP MVC, MySQL, Sessions, AJAX & JSON)
 
-## Shared starter (done)
+## 1. Shared Setup
+- [x] Homepage `index.html` with links to all four role portals
+- [x] Update Freelancer portal links in `index.html` and `JS/Index.js` to `Freelancer/View/Pages/FreelancerLogin.php`
+- [ ] Update Client and Admin portal links in `index.html` and `JS/Index.js` once converted to PHP MVC
+- [ ] Consolidate shared `skillbridge_bd` SQL schema across all four modules
 
-- [x] Create `index.html` with four role buttons.
-- [x] Link all four buttons to the planned Login pages.
-- [x] Add shared `Design/Style.css`, `JS/Common.js` and `JS/Index.js`.
-- [x] Create the four role folders and their `JS/` folders.
+## 2. Freelancer Module (Jami Mohammad Jishan)
+- [x] Reorganize `Freelancer/` into `Model/`, `Controller/`, `View/Pages/`, `View/Design/`, `View/JS/`, and `storage/`
+- [x] Create `Freelancer/Model/schema.sql` (`freelancers`, `services`, `projects`, `proposals`) and `Freelancer/Model/db.php` (PDO + prepared statements)
+- [x] Convert `FreelancerLogin`, `FreelancerRegistration`, `CreateService`, `SubmitProposal` to PHP and create `BrowseProjects.php` + `Logout.php`
+- [x] Implement server-side PHP validation across all 5 Freelancer controllers
+- [x] Implement PHP sessions (`$_SESSION`), 30s login lockout, and `HttpOnly` `remember_freelancer` cookie
+- [x] Add secure image upload (`finfo` MIME check) and JSON activity logging (`Model/activity.php` → `storage/activity.json`)
+- [x] Add AJAX + JSON live email availability check (`CheckEmail.js`) and live project filtering (`BrowseProjectsAjax.js`)
+- [x] Polish Freelancer Blue theme in `Freelancer/View/Design/Style.css` and verify all PHP files with `php -l`
 
-## Role modules (team)
+## 3. Moderator Module (Fatema Abdden)
+- [x] Set up `Moderator/Model/db.php` (MySQLi + prepared statements)
+- [x] Implement `Moderator/Controller/` controllers and `LogoutController.php`
+- [x] Convert Moderator pages to PHP under `Moderator/View/Pages/`
+- [x] Add AJAX username availability check (`Moderator/View/JS/CheckUser.js`)
+- [ ] Update `index.html` Moderator link to point directly to `Moderator/View/Pages/ModeratorLogin.php`
 
-- [x] Freelancer: 5 HTML pages + 5 page JavaScript files.
-- [ ] Client: 5 HTML pages + 5 page JavaScript files.
-- [x] Admin: 5 HTML pages + 5 page JavaScript files (standalone Admin design).
-- [ ] Moderator: 5 HTML pages + 5 page JavaScript files.
+## 4. Client Module (Lameya Nourin)
+- [ ] Reorganize `Client/` into `Model/`, `Controller/`, `View/Pages/`, `View/Design/`, `View/JS/`
+- [ ] Add `db.php` and tables/queries for clients, projects, hiring, and payments in `skillbridge_bd`
+- [ ] Convert `ClientLogin`, `ClientRegistration`, `PostProject`, `HireFreelancer`, `MakePayment` to PHP with server-side validation
+- [ ] Add PHP sessions, cookies, and AJAX/JSON features
 
-## Final integration
+## 5. Admin Module (Jubayer Ahamed)
+- [ ] Reorganize `Admin/` into `Model/`, `Controller/`, `View/Pages/`, `View/Design/`, `View/JS/`
+- [ ] Add `db.php` and tables/queries for admins, staff/users, departments/categories, and reports
+- [ ] Convert `AdminLogin`, `AdminRegistration`, `AddStaff`, `ManageDepartment`, `GenerateReport` to PHP with server-side validation
+- [ ] Add PHP sessions, cookies, and AJAX/JSON features
 
-- [ ] Every role page loads the shared CSS, `Common.js` and its own JS file.
-- [ ] Every role page has a working top navigation menu.
-- [ ] Every form uses `addEventListener` and `preventDefault`.
-- [ ] All validation messages, success boxes and mock data work in the browser.
-- [ ] Test the full flow: homepage → role login → all five role pages.
-- [ ] Review `readme.md` requirements before submission.
+## 6. Final Integration & Testing
+- [ ] Test end-to-end flow on XAMPP (`Apache` + `MySQL`) across all 4 modules
+- [ ] Verify SQL injection protection (prepared statements) and XSS escaping (`htmlspecialchars()`) on every page
+- [ ] Verify `storage/.htaccess` blocks direct access to private uploads and JSON logs
