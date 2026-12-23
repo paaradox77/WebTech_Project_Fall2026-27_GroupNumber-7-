@@ -1,6 +1,6 @@
 <?php
 session_start();
-include "../../Model/db.php";
+require_once __DIR__ . "/../Model/db.php";
 
 function validateRegName($RegName)
 {

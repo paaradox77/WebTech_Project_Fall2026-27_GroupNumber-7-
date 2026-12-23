@@ -7,7 +7,7 @@ if(!isset($_SESSION["loged_in"]))
         exit();
     }
 
-include "../../Model/db.php";
+require_once __DIR__ . "/../Model/db.php";
 
 $db = new Database();
 $payments = $db->getPayments();

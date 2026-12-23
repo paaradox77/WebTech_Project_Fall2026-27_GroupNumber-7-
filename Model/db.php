@@ -1,16 +1,16 @@
 <?php
+if (!defined("DB_HOST")) define("DB_HOST", "localhost");
+if (!defined("DB_USER")) define("DB_USER", "root");
+if (!defined("DB_PASS")) define("DB_PASS", "");
+if (!defined("DB_NAME")) define("DB_NAME", "skillbridge_bd");
+
 class MainDatabase
 {
-    private static string $host = "localhost";
-    private static string $user = "root";
-    private static string $pass = "";
-    private static string $dbname = "skillbridge_bd";
-
     public static function connect(): mysqli
     {
         mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
         try {
-            $conn = new mysqli(self::$host, self::$user, self::$pass, self::$dbname);
+            $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
             $conn->set_charset("utf8mb4");
             return $conn;
         } catch (mysqli_sql_exception $e) {

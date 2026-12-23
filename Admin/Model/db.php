@@ -2,7 +2,7 @@
 require_once __DIR__ . "/../../Model/db.php";
 
 class Database{
-    private $conn;
+    private mysqli $conn;
 
     public function __construct()
     {
@@ -11,7 +11,7 @@ class Database{
 
     public function __destruct()
     {
-        if($this->conn)
+        if(isset($this->conn))
             {
                 $this->conn->close();
             }

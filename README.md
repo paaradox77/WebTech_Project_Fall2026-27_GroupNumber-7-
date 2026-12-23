@@ -1,6 +1,6 @@
 # SkillBridge BD — Freelancing Marketplace (Final Term: PHP MVC, MySQL, Sessions, AJAX & JSON)
 
-A Bangladesh-focused multi-tier freelancing marketplace web application built for **CSC 3215 · Web Technologies (Fall 2026-27)** using **PHP 8+, MySQL (PDO), MVC Architecture, Sessions & Cookies, AJAX/JSON, File Handling, HTML5, and CSS3**.
+A Bangladesh-focused multi-tier freelancing marketplace web application built for **CSC 3215 · Web Technologies (Fall 2026-27)** using **PHP 8+, MySQL (mysqli), MVC Architecture, Sessions & Cookies, AJAX/JSON, File Handling, HTML5, and CSS3**.
 
 **Four user roles, each structured with full MVC (`Model/`, `Controller/`, `View/`, `storage/`):** Freelancer, Client, Admin, and Moderator, accessible from `index.php`.
 
@@ -10,10 +10,10 @@ A Bangladesh-focused multi-tier freelancing marketplace web application built fo
 
 | Role | Responsibility | Stack |
 | :--- | :--- | :--- |
-| **Freelancer** | Registers/logs in, publishes services, browses projects, submits proposals | PHP MVC + PDO + Sessions/Cookies + AJAX/JSON + Uploads |
-| **Client** | Registers/logs in, posts projects, hires freelancers, submits simulated payments | PHP MVC + PDO + Sessions/Cookies + AJAX/JSON + Uploads |
-| **Admin** | Manages users/staff, service categories, and platform reports | PHP MVC + PDO + Sessions/Cookies + AJAX/JSON + Uploads |
-| **Moderator** | Reviews user reports, resolves disputes, and investigates payment complaints | PHP MVC + PDO + Sessions/Cookies + AJAX/JSON + Uploads |
+| **Freelancer** | Registers/logs in, publishes services, browses projects, submits proposals | PHP MVC + mysqli + Sessions/Cookies + AJAX/JSON + Uploads |
+| **Client** | Registers/logs in, posts projects, hires freelancers, submits simulated payments | PHP MVC + mysqli + Sessions/Cookies + AJAX/JSON + Uploads |
+| **Admin** | Manages users/staff, service categories, and platform reports | PHP MVC + mysqli + Sessions/Cookies + AJAX/JSON + Uploads |
+| **Moderator** | Reviews user reports, resolves disputes, and investigates payment complaints | PHP MVC + mysqli + Sessions/Cookies + AJAX/JSON + Uploads |
 
 ---
 
@@ -23,9 +23,11 @@ A Bangladesh-focused multi-tier freelancing marketplace web application built fo
 WebTech_Project_Fall2026-27_GroupNumber-7-/
 │
 ├── index.php                          # Homepage linking to all 4 role portals
-├── readme.md
-├── tasks.md
-├── work_distribution.md
+├── README.md
+│
+├── Model/                             # Shared database layer for all modules
+│   ├── db.php                         # mysqli connection + code generator
+│   └── skillbridge.sql                # Full schema + seed data (import this)
 │
 ├── Design/
 │   └── Style.css
@@ -45,9 +47,7 @@ WebTech_Project_Fall2026-27_GroupNumber-7-/
 │   │   ├── LogoutController.php
 │   │   └── SubmitProposalController.php
 │   ├── Model/
-│   │   ├── activity.php
-│   │   ├── db.php
-│   │   └── schema.sql
+│   │   └── db.php
 │   ├── View/
 │   │   ├── Design/Style.css
 │   │   ├── JS/
@@ -74,9 +74,7 @@ WebTech_Project_Fall2026-27_GroupNumber-7-/
 │   │   ├── MakePaymentController.php
 │   │   └── PostProjectController.php
 │   ├── Model/
-│   │   ├── activity.php
-│   │   ├── db.php
-│   │   └── schema.sql
+│   │   └── db.php
 │   ├── View/
 │   │   ├── Design/Style.css
 │   │   ├── JS/
@@ -103,9 +101,7 @@ WebTech_Project_Fall2026-27_GroupNumber-7-/
 │   │   ├── ManageCategoriesController.php
 │   │   └── ManageUsersController.php
 │   ├── Model/
-│   │   ├── activity.php
-│   │   ├── db.php
-│   │   └── schema.sql
+│   │   └── db.php
 │   ├── View/
 │   │   ├── Design/Style.css
 │   │   ├── JS/
@@ -132,9 +128,7 @@ WebTech_Project_Fall2026-27_GroupNumber-7-/
     │   ├── ReviewPaymentsController.php
     │   └── ReviewReportsController.php
     ├── Model/
-    │   ├── activity.php
-    │   ├── db.php
-    │   └── schema.sql
+    │   └── db.php
     ├── View/
     │   ├── Design/Style.css
     │   ├── JS/
@@ -158,7 +152,7 @@ WebTech_Project_Fall2026-27_GroupNumber-7-/
 ## 3. Architecture & Core Features Across All Modules
 
 ### A. MVC Separation of Concerns
-- **Model (`Model/`):** PDO database connection (`db.php`), prepared SQL statements, database schema (`schema.sql`), and JSON activity logging (`activity.php`). Views never run SQL.
+- **Model (`Model/`):** mysqli database connection (`db.php`), prepared SQL statements, and the shared schema + seed data (`skillbridge.sql`). Views never run SQL.
 - **View (`View/`):** PHP presentation templates (`Pages/*.php`), external stylesheets (`Design/Style.css`), and AJAX scripts (`JS/*.js`). All rendered output is escaped via `htmlspecialchars()`.
 - **Controller (`Controller/`):** Processes `$_GET` and `$_POST` requests, performs server-side PHP validation, enforces session/cookie authentication, and hands clean data to views.
 
@@ -204,7 +198,7 @@ WebTech_Project_Fall2026-27_GroupNumber-7-/
 
 ## 4. Database, Sessions, Cookies, AJAX/JSON & Security
 
-- **MySQL & PDO (`skillbridge_bd`):** Shared relational schema with prepared statements (`prepare()` + `execute()`) across `freelancers`, `clients`, `admins`, `moderators`, `services`, `projects`, `proposals`, `hires`, `payments`, `categories`, `reports`, and `disputes`.
+- **MySQL & mysqli (`skillbridge_bd`):** Shared relational schema with prepared statements (`prepare()` + `execute()`) across `freelancers`, `clients`, `admins`, `moderators`, `services`, `projects`, `proposals`, `hires`, `payments`, `categories`, `reports`, and `disputes`.
 - **Sessions & Cookies:** `session_start()` + `session_regenerate_id(true)` protect all authenticated pages; `LogoutController.php` clears and destroys sessions; `setcookie()` stores non-sensitive Remember Me identifiers with `HttpOnly = true`.
 - **AJAX & JSON:** `XMLHttpRequest` background calls return `application/json` (`json_encode()` / `JSON.parse()`) for live duplicate checks and dynamic table filtering without page reloads.
 - **File Uploads & JSON Logs:** Uploaded files are validated using `finfo(FILEINFO_MIME_TYPE)` and size limits, stored in `storage/uploads/`, and actions are logged in `storage/activity.json` (protected by `storage/.htaccess` `Require all denied`).
@@ -216,5 +210,18 @@ WebTech_Project_Fall2026-27_GroupNumber-7-/
 
 1. Copy the repository folder into your XAMPP `htdocs` directory (e.g., `htdocs/SkillBridge/`).
 2. Open **XAMPP Control Panel** (`xampp-control.exe`) and start **Apache** and **MySQL**.
-3. Open `http://localhost/phpmyadmin`, create `skillbridge_bd`, and import the `Model/schema.sql` files.
+3. Open `http://localhost/phpmyadmin` and import **`Model/skillbridge.sql`**. It creates the `skillbridge_bd` database, every table and the demo data.
 4. Open `http://localhost/SkillBridge/index.php` in your browser and choose any portal.
+
+### Demo accounts
+
+Every seeded account uses the password **`Password123`**:
+
+| Role | Login ID | Email |
+| :--- | :--- | :--- |
+| Admin | `ADM-1234` | `admin@skillbridge.bd` |
+| Moderator | `MOD-1234` | `moderator@skillbridge.bd` |
+| Freelancer | `FRE-1001` | `rahim@example.com` |
+| Client | `CLI-1001` | `nadia@example.com` |
+
+(Additional seeded freelancers: `FRE-1002`, `FRE-1003`, `FRE-1004`; clients: `CLI-1002`, `CLI-1003`, `CLI-1004`.)
