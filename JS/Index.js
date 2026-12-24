@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", function () {
             var role = button.dataset.role;
             var destinations = {
                 freelancer: "Freelancer/View/Pages/FreelancerLogin.php",
-                client: "Client/ClientLogin.html",
+                client: "Client/View/Pages/ClientLogin.php",
                 admin: "Admin/View/Pages/AdminLogin.php"
             };
             if (destinations[role]) {
