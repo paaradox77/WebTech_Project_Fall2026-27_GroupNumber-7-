@@ -12,7 +12,10 @@
 <body class="client">
  <header class="site-header">
         <div class="site-header-inner">
-            <div class="brand">SkillBridge <span>BD</span></div>
+            <a class="brand" href="../../../index.html" aria-label="SkillBridge BD home">
+                <span class="brand-mark" aria-hidden="true">SB</span>
+                <span class="brand-copy"><strong>SkillBridge BD</strong><small>Bangladesh's freelance marketplace</small></span>
+            </a>
             <nav class="topnav" aria-label="Client navigation">
                 <a href="ClientDashboard.php">Home</a>
                 <a href="PostProject.php">Post Project</a>
