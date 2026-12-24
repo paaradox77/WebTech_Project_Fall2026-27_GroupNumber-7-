@@ -1,5 +1,5 @@
 <?php
-// Model: the only file that contains SQL. Every query uses a prepared statement.
+
 class Database
 {
     private $host = "localhost";
@@ -11,14 +11,79 @@ class Database
 
     public function __construct()
     {
-        // Same behaviour on every PHP version: a failed query throws an exception
         mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-        $this->conn = new mysqli($this->host, $this->user, $this->pass, $this->dbname);
+        $this->conn = new mysqli($this->host, $this->user, $this->pass);
         if($this->conn->connect_error)
             {
                 die("Database Connection failed" . $this->conn->connect_error);
             }
         $this->conn->set_charset("utf8mb4");
+        $this->conn->query("CREATE DATABASE IF NOT EXISTS `" . $this->dbname . "` CHARACTER SET utf8mb4");
+        $this->conn->select_db($this->dbname);
+        $this->prepareTables();
+    }
+
+
+    private function prepareTables()
+    {
+        $created = "DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP";
+        $number = "INT NOT NULL DEFAULT 0";
+        $tables = [
+            "clients" => ["name" => "VARCHAR(80) NOT NULL DEFAULT ''", "email" => "VARCHAR(100) NOT NULL DEFAULT ''",
+                "phone" => "VARCHAR(20) NOT NULL DEFAULT ''", "company_name" => "VARCHAR(100) NULL",
+                "password" => "VARCHAR(255) NOT NULL DEFAULT ''", "status" => "VARCHAR(20) NOT NULL DEFAULT 'Active'", "created_at" => $created],
+            "freelancers" => ["name" => "VARCHAR(80) NOT NULL DEFAULT ''", "title" => "VARCHAR(100) NULL",
+                "status" => "VARCHAR(20) NOT NULL DEFAULT 'Active'"],
+            "projects" => ["client_id" => $number, "title" => "VARCHAR(100) NOT NULL DEFAULT ''", "category" => "VARCHAR(50) NOT NULL DEFAULT ''",
+                "description" => "TEXT NULL", "skills" => "VARCHAR(255) NOT NULL DEFAULT ''", "budget" => $number, "deadline" => "DATE NULL",
+                "status" => "VARCHAR(20) NOT NULL DEFAULT 'Open'", "hired_freelancer_id" => "INT NULL", "created_at" => $created],
+            "proposals" => ["project_id" => $number, "freelancer_id" => $number, "proposed_price" => $number, "delivery_days" => $number,
+                "status" => "VARCHAR(40) NOT NULL DEFAULT 'Pending Client Review'"],
+            "orders" => ["client_id" => $number, "project_id" => $number, "freelancer_id" => $number, "proposal_id" => "INT NULL",
+                "amount" => $number, "delivery_deadline" => "DATE NULL", "status" => "VARCHAR(20) NOT NULL DEFAULT 'Hired'",
+                "payment_status" => "VARCHAR(20) NOT NULL DEFAULT 'Unpaid'", "created_at" => $created],
+            "transactions" => ["order_id" => $number, "client_id" => $number, "freelancer_id" => $number, "amount" => $number,
+                "method" => "VARCHAR(20) NOT NULL DEFAULT ''", "mobile_number" => "VARCHAR(20) NOT NULL DEFAULT ''",
+                "status" => "VARCHAR(20) NOT NULL DEFAULT 'Success'", "created_at" => $created]
+        ];
+        $unique = ["clients" => "email", "transactions" => "order_id"];
+        $unique = ["clients" => "email", "transactions" => "order_id"];
+
+        foreach($tables as $table => $columns)
+            {
+                $this->conn->query("CREATE TABLE IF NOT EXISTS `$table` (id INT AUTO_INCREMENT PRIMARY KEY) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+                $existing = [];
+                foreach($this->conn->query("SHOW COLUMNS FROM `$table`") as $row)
+                    {
+                        $existing[] = strtolower($row["Field"]);
+                    }
+                if(!in_array("id", $existing))
+                    {
+                        $this->conn->query("ALTER TABLE `$table` ADD COLUMN id INT NOT NULL AUTO_INCREMENT UNIQUE FIRST");
+                    }
+                foreach($columns as $column => $definition)
+                    {
+                        if(!in_array($column, $existing))
+                            {
+                                $this->conn->query("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
+                            }
+                    }
+                if(isset($unique[$table]))
+                    {
+                        $column = $unique[$table];
+                        if($this->conn->query("SHOW INDEX FROM `$table` WHERE Column_name = '$column' AND Non_unique = 0")->num_rows == 0)
+                            {
+                                try
+                                    {
+                                        $this->conn->query("ALTER TABLE `$table` ADD UNIQUE (`$column`)");
+                                    }
+                                catch(mysqli_sql_exception $e)
+                                    {
+                                        error_log($e->getMessage()); 
+                                    }
+                            }
+                    }
+            }
     }
 
     public function __destruct()
@@ -29,12 +94,10 @@ class Database
             }
     }
 
-    // Several writes that must succeed or fail together
     public function begin()    { $this->conn->begin_transaction(); }
     public function commit()   { $this->conn->commit(); }
     public function rollback() { $this->conn->rollback(); }
 
-    // Reads every row of a finished SELECT statement into an array
     private function getRows($stmt)
     {
         $result = $stmt->get_result();
@@ -47,7 +110,6 @@ class Database
         return $rows;
     }
 
-    // ---------------------------------------------------------- clients
 
     public function emailExist($email)
     {
@@ -73,7 +135,7 @@ class Database
             }
         catch(mysqli_sql_exception $e)
             {
-                $success = false; // for example: the same email was registered a moment ago
+                $success = false; 
             }
         $stmt->close();
         return $success;
@@ -94,7 +156,6 @@ class Database
         return null;
     }
 
-    // Returns the client only while the account is still Active
     public function findClient($id)
     {
         $sql = "SELECT id, name, company_name FROM clients WHERE id = ? AND status = 'Active'";
@@ -106,7 +167,6 @@ class Database
         return $client;
     }
 
-    // --------------------------------------------------------- projects
 
     public function createProject($clientId, $title, $category, $description, $skills, $budget, $deadline)
     {
@@ -147,7 +207,6 @@ class Database
         return $project;
     }
 
-    // Changes Open to Hired. Returns false if it is not my project or not Open any more.
     public function hireOnProject($projectId, $clientId, $freelancerId)
     {
         $sql = "UPDATE projects SET status = 'Hired', hired_freelancer_id = ? WHERE id = ? AND client_id = ? AND status = 'Open'";
@@ -169,7 +228,6 @@ class Database
         $stmt->close();
     }
 
-    // True when proposals or orders point to this project
     public function projectHasRecords($projectId)
     {
         $sql = "SELECT (SELECT COUNT(*) FROM proposals WHERE project_id = ?) +
@@ -200,7 +258,6 @@ class Database
         $stmt->close();
     }
 
-    // ------------------------------------------------------ freelancers
 
     public function getFreelancers()
     {
@@ -221,9 +278,7 @@ class Database
         return $freelancer;
     }
 
-    // -------------------------------------------------------- proposals
-
-    // Live proposals for the open projects of one client
+  
     public function getProposals($clientId)
     {
         $sql = "SELECT pr.id, pr.project_id AS projectId, pr.freelancer_id AS freelancerId,
@@ -238,7 +293,6 @@ class Database
         return $this->getRows($stmt);
     }
 
-    // Returns the id of the matching live proposal, or 0 when there is none
     public function findProposal($projectId, $freelancerId)
     {
         $sql = "SELECT id FROM proposals WHERE project_id = ? AND freelancer_id = ? AND status NOT IN ('Withdrawn', 'Rejected')";
@@ -259,9 +313,7 @@ class Database
         $stmt->close();
     }
 
-    // ----------------------------------------------------------- orders
-
-    // Returns the new order id, or 0 if the insert failed
+   
     public function createOrder($clientId, $projectId, $freelancerId, $proposalId, $amount, $deadline)
     {
         $proposal = $proposalId > 0 ? $proposalId : null;
@@ -314,7 +366,7 @@ class Database
         return $order;
     }
 
-    // Changes Unpaid to Paid. Returns false if the order was paid or cancelled already.
+
     public function markOrderPaid($orderId, $clientId)
     {
         $sql = "UPDATE orders SET payment_status = 'Paid'
@@ -327,8 +379,7 @@ class Database
         return $changed;
     }
 
-    // Cancels my unpaid hire, opens the project again and releases the proposal.
-    // Call between begin() and commit().
+    
     public function cancelOrder($orderId, $clientId)
     {
         $sql = "UPDATE orders SET status = 'Cancelled'
@@ -385,7 +436,7 @@ class Database
             }
         catch(mysqli_sql_exception $e)
             {
-                $success = false; // order_id is UNIQUE, so a second payment is refused
+                $success = false; 
             }
         $stmt->close();
         return $success;
