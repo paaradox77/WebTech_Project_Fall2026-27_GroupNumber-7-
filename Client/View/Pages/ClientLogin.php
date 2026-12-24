@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -7,8 +8,9 @@
     <link rel="stylesheet" href="../Design/Client.css">
     <script src="../JS/Common.js" defer></script>
 </head>
+
 <body class="client">
-    <header class="site-header">
+ <header class="site-header">
         <div class="site-header-inner">
             <div class="brand">SkillBridge <span>BD</span></div>
             <nav class="topnav" aria-label="Client navigation">
@@ -28,7 +30,8 @@
             <h2 class="page-title">Client Login</h2>
         </section>
         <form id="loginForm" novalidate>
-            <section class="panel">
+           
+        <section class="panel">
                 <div class="form-field">
                     <label class="row-label" for="email">Email Address <span aria-hidden="true">*</span></label>
                     <input type="email" id="email" autocomplete="email" required aria-describedby="emailError">

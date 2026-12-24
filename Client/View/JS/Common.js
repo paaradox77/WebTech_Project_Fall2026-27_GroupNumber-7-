@@ -484,9 +484,7 @@ loginForm.addEventListener("submit", function (event) {
 logoutButton.addEventListener("click", function () {
     sendRequest("POST", loginUrl, { action: "logout", csrf: csrfToken }, function (status, result) {
         if (status === 200) {
-            csrfToken = "";
-            logoutButton.hidden = true;
-            showNote(result.message);
+            window.location.href = "ClientLogin.php";
         } else {
             showFailure(loginMessage, result.error);
         }
@@ -876,6 +874,7 @@ function loadHireData() {
         } else {
             clientLoggedIn = false;
             hireData = { projects: [], freelancers: [], proposals: [], hires: [] };
+            if (status !== 401) showFailure(hireResult, result.error);
         }
         fillHireOptions();
         displayMyHires();
@@ -986,7 +985,7 @@ function validateHireAgreement() {
 
 function displayMyHires() {
     myHiresList.textContent = "";
-    if (!clientLoggedIn) { myHiresList.textContent = "Sign in to view your hiring orders."; return; }
+    if (!clientLoggedIn) { myHiresList.textContent = "Your hiring orders could not be loaded."; return; }
     if (!hireData.hires.length) { myHiresList.textContent = "You have not hired a freelancer yet."; return; }
     hireData.hires.forEach(function (order) {
         var card = document.createElement("article");

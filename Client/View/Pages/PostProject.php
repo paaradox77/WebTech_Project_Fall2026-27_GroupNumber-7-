@@ -1,3 +1,14 @@
+<?php
+// Protected page: without a login the page is not shown.
+session_set_cookie_params(["path" => "/", "httponly" => true, "samesite" => "Lax"]);
+session_start();
+header("Cache-Control: no-store"); // the Back button after logout asks the server again
+if(!isset($_SESSION["client_id"]))
+    {
+        header("Location: ClientLogin.php?required=1");
+        exit();
+    }
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
