@@ -1,7 +1,5 @@
 <?php
-// GET  : is a client logged in? Also returns the email saved by the "remember" cookie
-// POST : action=login  -> check email + password, start the session
-//        action=logout -> destroy the session
+
 require_once __DIR__ . "/common.php";
 
 $method = onlyMethods(["GET", "POST"]);
@@ -57,7 +55,6 @@ if(count($errors) > 0)
 $db = new Database();
 $client = $db->loginClient($Email, $Password);
 
-// One message for a wrong email and for a wrong password
 if(!$client)
     {
         sendHtml(401, ["ok" => false, "error" => "Wrong email or password."]);
@@ -67,7 +64,6 @@ session_regenerate_id(true);
 $_SESSION["client_id"] = (int) $client["id"];
 unset($_SESSION["csrf"]);
 
-// Remember only the email (never the password) for 7 days
 if($Remember)
     {
         setcookie("remember_email", $Email, ["expires" => time() + 86400 * 7, "path" => "/", "httponly" => true, "samesite" => "Lax"]);

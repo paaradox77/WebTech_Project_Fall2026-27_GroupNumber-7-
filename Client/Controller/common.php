@@ -1,16 +1,11 @@
 <?php
-// Shared by every controller: session, security headers, HTML answer,
-// login guard, CSRF check and the validation functions.
 
-// Warnings must never be printed in front of the answer (they go to the PHP error log)
 ini_set("display_errors", "0");
 date_default_timezone_set("Asia/Dhaka");
 
-// Session cookie: HttpOnly (JavaScript cannot read it) and SameSite=Lax
 session_set_cookie_params(["path" => "/", "httponly" => true, "samesite" => "Lax"]);
 session_start();
 
-// Security headers on every response
 header("Content-Type: text/html; charset=UTF-8");
 header("X-Content-Type-Options: nosniff");
 header("X-Frame-Options: DENY");
@@ -18,8 +13,7 @@ header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
 
 require_once __DIR__ . "/../Model/db.php";
 
-// Turns a value into HTML: a list becomes <ol>, a named array becomes <dl>,
-// everything else becomes escaped text (true = "1", false and null = "")
+
 function toHtml($value)
 {
     if(!is_array($value))
@@ -42,7 +36,6 @@ function toHtml($value)
     return "<dl>" . $html . "</dl>";
 }
 
-// Sends the HTML answer with a status code and stops the script
 function sendHtml($status, $data)
 {
     http_response_code($status);
@@ -50,15 +43,12 @@ function sendHtml($status, $data)
     exit();
 }
 
-// Any unexpected error: short message for the user, details stay in the log
 set_exception_handler(function ($e) {
     error_log($e->getMessage());
     sendHtml(500, ["ok" => false, "error" => "Server error. Please try again."]);
 });
 
-// ---------------------------------------------------------------- guard
 
-// Every protected controller calls this first. Returns the logged in client.
 function requireClient($db)
 {
     $client = null;
@@ -83,23 +73,18 @@ function onlyMethods($allowed)
     return $method;
 }
 
-// A POST value as text. A missing value, or an array sent by hand, becomes "".
 function postText($name)
 {
     $value = $_POST[$name] ?? "";
     return is_string($value) ? $value : "";
 }
 
-// Number of characters, not bytes, so that Bangla text is counted correctly
 function textLength($text)
 {
     return (int) preg_match_all("/./us", $text);
 }
 
-// ----------------------------------------------------------------- CSRF
 
-// A secret token kept in the session. The page gets it with the data
-// and sends it back with every POST that changes something.
 function getCsrfToken()
 {
     if(!isset($_SESSION["csrf"]))
@@ -118,8 +103,7 @@ function checkCsrf()
         }
 }
 
-// ----------------------------------------------------------- validation
-// Every validate function returns "" when the value is fine, or the error message.
+
 
 function validateName($Name)
 {

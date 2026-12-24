@@ -1,10 +1,9 @@
 <?php
-// POST: create a new client account
+
 require_once __DIR__ . "/common.php";
 
 onlyMethods(["POST"]);
 
-// Live check while the client types the email
 if(postText("action") == "checkEmail")
     {
         $Email = strtolower(trim(postText("email")));
@@ -23,7 +22,6 @@ $Company = trim(postText("companyName"));
 $Password = postText("password");
 $ConfirmPassword = postText("confirmPassword");
 
-// One entry per wrong field: field name => message
 $errors = [];
 
 $error = validateName($FullName);
