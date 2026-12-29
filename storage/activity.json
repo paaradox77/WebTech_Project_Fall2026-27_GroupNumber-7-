@@ -1,1 +1,12 @@
-[]
+[
+    {
+        "event": "admin_registered",
+        "username": "ADM-1233",
+        "timestamp": "2026-12-23T22:11:54+01:00"
+    },
+    {
+        "event": "admin_registered",
+        "username": "ADM-1111",
+        "timestamp": "2026-12-24T04:52:30+01:00"
+    }
+]
