@@ -14,7 +14,7 @@ include "../../Controller/ReviewPaymentsController.php";
         <div class="layout" id="ReviewPages">
 
             <div class="sidebar">
-                <h2> Moderator Portal: </h2>
+                <h2> Moderator Portal:</h2>
 
                 <a href="ReviewReports.php" id="BtnReports">Review Reports</a>
                 <a href="ManageDisputes.php" id="BtnDisputes">Manage Disputes</a>
@@ -32,15 +32,24 @@ include "../../Controller/ReviewPaymentsController.php";
                     <form method="post" action="">
                         <table>
                             <tr>
-                                <td> <label for="TransactionId"> Transaction ID: </label> </td>
+                                <td> <label for="TransactionId">Transaction ID: </label> </td>
                                 <td>
                                     <select id="TransactionId" name="TransactionId">
                                         <option value=""> -------------  </option>
-                                        <?php foreach($payments as $row): ?>
-                                            <option value="<?php echo htmlspecialchars($row["id"]); ?>" <?php if($TransactionId == $row["id"]) echo "selected"; ?>>
-                                                <?php echo htmlspecialchars($row["id"]); ?>
-                                            </option>
-                                        <?php endforeach; ?>
+                                        <?php
+                                        for($i = 0; $i < count($payments); $i++)
+                                            {
+                                                $Id = $payments[$i]["transactionId"];
+                                                if($TransactionId == $Id)
+                                                    {
+                                                        echo "<option value='" . $Id . "' selected> " . $Id . " </option>";
+                                                    }
+                                                else
+                                                    {
+                                                        echo "<option value='" . $Id . "'> " . $Id . " </option>";
+                                                    }
+                                            }
+                                        ?>
                                     </select>
                                     <p id="TransactionError"> <?php echo $TransactionError ?> </p>
                                 </td>
@@ -63,7 +72,7 @@ include "../../Controller/ReviewPaymentsController.php";
                                 <p id="OriginalError"> <?php echo $OriginalError ?> </p> </td>
                             </tr>
                             <tr>
-                                <td> <label for="PaymentStatus"> Payment Status: </label> </td>
+                                <td> <label for="PaymentStatus">Payment Status: </label> </td>
                                 <td>
                                     <select id="PaymentStatus" name="PaymentStatus">
                                         <option value=""> -------------  </option>
@@ -80,7 +89,7 @@ include "../../Controller/ReviewPaymentsController.php";
                                 <p id="RefundError"> <?php echo $RefundError ?> </p> </td>
                             </tr>
                             <tr>
-                                <td> <label for="PaymentDecision"> Decision: </label> </td>
+                                <td> <label for="PaymentDecision"> Decision:</label> </td>
                                 <td>
                                     <select id="PaymentDecision" name="PaymentDecision">
                                         <option value=""> -------------  </option>
@@ -94,7 +103,7 @@ include "../../Controller/ReviewPaymentsController.php";
                                 </td>
                             </tr>
                             <tr>
-                                <td> <label for="PaymentNotes"> Investigation Notes: </label> </td>
+                                <td> <label for="PaymentNotes">Investigation Notes: </label> </td>
                                 <td> <textarea id="PaymentNotes" name="PaymentNotes" placeholder="What did you check? (give a reason to reject a refund)"><?php echo $PaymentNotes ?></textarea>
                                 <p id="PaymentNotesError"> <?php echo $PaymentNotesError ?> </p> </td>
                             </tr>
@@ -120,17 +129,27 @@ include "../../Controller/ReviewPaymentsController.php";
                                 <th>Requested Refund</th>
                                 <th>Status</th>
                             </tr>
-                            <?php foreach($payments as $idx => $row): ?>
-                            <tr>
-                                <td><a href="ReviewPayments.php?TransactionId=<?php echo urlencode($row["id"]); ?>"><?php echo htmlspecialchars($row["id"]); ?></a></td>
-                                <td><?php echo htmlspecialchars($row["orderId"]); ?></td>
-                                <td><?php echo htmlspecialchars($row["client"]); ?></td>
-                                <td><?php echo htmlspecialchars($row["freelancer"]); ?></td>
-                                <td><?php echo htmlspecialchars($row["amount"]); ?></td>
-                                <td><?php echo htmlspecialchars($row["refund"]); ?></td>
-                                <td id="TransactionStatus<?php echo (int) $idx; ?>" <?php if($row["complaintStatus"] != "Pending") echo 'style="color:green"' ?>><?php echo htmlspecialchars($row["complaintStatus"]); ?></td>
-                            </tr>
-                            <?php endforeach; ?>
+                            <?php
+                            for($i = 0; $i < count($payments); $i++)
+                                {
+                                    echo "<tr>";
+                                    echo "<td><a href='ReviewPayments.php?TransactionId=" . $payments[$i]["transactionId"] . "'>" . $payments[$i]["transactionId"] . "</a></td>";
+                                    echo "<td>" . $payments[$i]["orderId"] . "</td>";
+                                    echo "<td>" . $payments[$i]["client"] . "</td>";
+                                    echo "<td>" . $payments[$i]["freelancer"] . "</td>";
+                                    echo "<td>" . $payments[$i]["amount"] . "</td>";
+                                    echo "<td>" . $payments[$i]["refund"] . "</td>";
+                                    if($TransactionStatus[$i] != "Pending")
+                                        {
+                                            echo "<td id='TransactionStatus" . $i . "' style='color:green'>" . $TransactionStatus[$i] . "</td>";
+                                        }
+                                    else
+                                        {
+                                            echo "<td id='TransactionStatus" . $i . "'>" . $TransactionStatus[$i] . "</td>";
+                                        }
+                                    echo "</tr>";
+                                }
+                            ?>
                         </table>
                     </div>
                 </div>
