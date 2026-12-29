@@ -7,7 +7,7 @@ if(!isset($_SESSION["loged_in"]))
         exit();
     }
 
-require_once __DIR__ . "/../Model/db.php";
+include "../../Model/db.php";
 
 $db = new Database();
 $payments = $db->getPayments();
@@ -17,7 +17,7 @@ function findById($List, $Id)
     $Position = -1;
     for($i = 0; $i < count($List); $i++)
         {
-            if($List[$i]["id"] === $Id)
+            if($List[$i]["transactionId"] === $Id)
                 {
                     $Position = $i;
                     break;
@@ -109,7 +109,7 @@ if(isset($_GET["TransactionId"]))
         $Position = findById($payments, $_GET["TransactionId"]);
         if($Position != -1)
             {
-                $TransactionId = $payments[$Position]["id"];
+                $TransactionId = $payments[$Position]["transactionId"];
                 $PayOrderId = $payments[$Position]["orderId"];
                 $PayClient = $payments[$Position]["client"];
                 $PayFreelancer = $payments[$Position]["freelancer"];
@@ -144,13 +144,20 @@ if(($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
                     {
                         $Status = "Escalated";
                     }
-                $reviewerId = $_SESSION["moderator_id"] ?? $db->getUserId($_SESSION["username"] ?? "");
-                $db->updatePaymentStatus($TransactionId, $Status, $PaymentDecision, $PaymentNotes, $RefundAmount, $reviewerId);
-                $payments = $db->getPayments();
+                $Position = findById($payments, $TransactionId);
+                if($Position != -1)
+                    {
+                        $db->updatePaymentStatus($TransactionId, $Status);
+                    }
                 $PaymentMessage = "Decision saved for " . $TransactionId . ". No money was moved.";
             }
     }
 
-$TransactionStatus = array_map(function ($row) { return $row["complaintStatus"]; }, $payments);
+$payments = $db->getPayments();
+$TransactionStatus = [];
+for($i = 0; $i < count($payments); $i++)
+    {
+        $TransactionStatus[] = $payments[$i]["reviewStatus"];
+    }
 
 ?>
