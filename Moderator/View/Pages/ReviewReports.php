@@ -14,7 +14,7 @@ include "../../Controller/ReviewReportsController.php";
         <div class="layout" id="ReviewPages">
 
             <div class="sidebar">
-                <h2> Moderator Portal: </h2>
+                <h2>Moderator Portal: </h2>
 
                 <a href="ReviewReports.php" id="BtnReports" style="font-size:18px">Review Reports</a>
                 <a href="ManageDisputes.php" id="BtnDisputes">Manage Disputes</a>
@@ -36,11 +36,20 @@ include "../../Controller/ReviewReportsController.php";
                                 <td>
                                     <select id="ReportId" name="ReportId">
                                         <option value=""> -------------  </option>
-                                        <?php foreach($reports as $row): ?>
-                                            <option value="<?php echo htmlspecialchars($row["id"]); ?>" <?php if($ReportId == $row["id"]) echo "selected"; ?>>
-                                                <?php echo htmlspecialchars($row["id"]); ?>
-                                            </option>
-                                        <?php endforeach; ?>
+                                        <?php
+                                        for($i = 0; $i < count($reports); $i++)
+                                            {
+                                                $Id = $reports[$i]["reportId"];
+                                                if($ReportId == $Id)
+                                                    {
+                                                        echo "<option value='" . $Id . "' selected> " . $Id . " </option>";
+                                                    }
+                                                else
+                                                    {
+                                                        echo "<option value='" . $Id . "'> " . $Id . " </option>";
+                                                    }
+                                            }
+                                        ?>
                                     </select>
                                     <p id="ReportIdError"> <?php echo $ReportIdError ?> </p>
                                 </td>
@@ -116,16 +125,33 @@ include "../../Controller/ReviewReportsController.php";
                                 <th>Evidence</th>
                                 <th>Status</th>
                             </tr>
-                            <?php foreach($reports as $idx => $row): ?>
-                            <tr>
-                                <td><a href="ReviewReports.php?ReportId=<?php echo urlencode($row["id"]); ?>"><?php echo htmlspecialchars($row["id"]); ?></a></td>
-                                <td><?php echo htmlspecialchars($row["reporter"]); ?></td>
-                                <td><?php echo htmlspecialchars($row["reportedUser"]); ?></td>
-                                <td><?php echo htmlspecialchars($row["category"]); ?></td>
-                                <td><?php echo $row["evidence"] !== "" ? '<a href="' . htmlspecialchars($row["evidence"]) . '" target="_blank">Open</a>' : 'None'; ?></td>
-                                <td id="ReportStatus<?php echo (int) $idx; ?>" <?php if($row["status"] != "Pending") echo 'style="color:green"' ?>><?php echo htmlspecialchars($row["status"]); ?></td>
-                            </tr>
-                            <?php endforeach; ?>
+                            <?php
+                            for($i = 0; $i < count($reports); $i++)
+                                {
+                                    echo "<tr>";
+                                    echo "<td><a href='ReviewReports.php?ReportId=" . $reports[$i]["reportId"] . "'>" . $reports[$i]["reportId"] . "</a></td>";
+                                    echo "<td>" . $reports[$i]["reporter"] . "</td>";
+                                    echo "<td>" . $reports[$i]["reportedUser"] . "</td>";
+                                    echo "<td>" . $reports[$i]["category"] . "</td>";
+                                    if($reports[$i]["evidence"] == "")
+                                        {
+                                            echo "<td>None</td>";
+                                        }
+                                    else
+                                        {
+                                            echo "<td><a href='" . $reports[$i]["evidence"] . "' target='_blank'>Open</a></td>";
+                                        }
+                                    if($ReportStatus[$i] != "Pending")
+                                        {
+                                            echo "<td id='ReportStatus" . $i . "' style='color:green'>" . $ReportStatus[$i] . "</td>";
+                                        }
+                                    else
+                                        {
+                                            echo "<td id='ReportStatus" . $i . "'>" . $ReportStatus[$i] . "</td>";
+                                        }
+                                    echo "</tr>";
+                                }
+                            ?>
                         </table>
                     </div>
                 </div>
