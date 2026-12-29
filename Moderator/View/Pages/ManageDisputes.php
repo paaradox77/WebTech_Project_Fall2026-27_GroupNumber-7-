@@ -36,17 +36,26 @@ include "../../Controller/ManageDisputesController.php";
                                 <td>
                                     <select id="OrderId" name="OrderId">
                                         <option value=""> -------------  </option>
-                                        <?php foreach($orders as $row): ?>
-                                            <option value="<?php echo htmlspecialchars($row["id"]); ?>" <?php if($OrderId == $row["id"]) echo "selected"; ?>>
-                                                <?php echo htmlspecialchars($row["id"]); ?>
-                                            </option>
-                                        <?php endforeach; ?>
+                                        <?php
+                                        for($i = 0; $i < count($orders); $i++)
+                                            {
+                                                $Id = $orders[$i]["orderId"];
+                                                if($OrderId == $Id)
+                                                    {
+                                                        echo "<option value='" . $Id . "' selected> " . $Id . " </option>";
+                                                    }
+                                                else
+                                                    {
+                                                        echo "<option value='" . $Id . "'> " . $Id . " </option>";
+                                                    }
+                                            }
+                                        ?>
                                     </select>
                                     <p id="OrderIdError"> <?php echo $OrderIdError ?> </p>
                                 </td>
                             </tr>
                             <tr>
-                                <td> <label for="ClientName"> Client Name: </label> </td>
+                                <td> <label for="ClientName"> Client Name:</label> </td>
                                 <td> <input type="text" id="ClientName" name="ClientName" for="ClientName" placeholder="Name of the client" value="<?php echo $ClientName ?>">
                                 <p id="ClientError"> <?php echo $ClientError ?> </p> </td>
                             </tr>
@@ -60,7 +69,7 @@ include "../../Controller/ManageDisputesController.php";
                                 <td>
                                     <select id="DisputeCategory" name="DisputeCategory">
                                         <option value=""> -------------  </option>
-                                        <option value="Work Quality" <?php if($DisputeCategory == "Work Quality") echo "selected" ?>> Work Quality </option>
+                                        <option value="Work Quality" <?php if($DisputeCategory == "Work Quality") echo "selected" ?>>Work Quality </option>
                                         <option value="Late Delivery" <?php if($DisputeCategory == "Late Delivery") echo "selected" ?>> Late Delivery </option>
                                         <option value="Incomplete Work" <?php if($DisputeCategory == "Incomplete Work") echo "selected" ?>> Incomplete Work </option>
                                         <option value="Payment Issue" <?php if($DisputeCategory == "Payment Issue") echo "selected" ?>> Payment Issue </option>
@@ -72,11 +81,11 @@ include "../../Controller/ManageDisputesController.php";
                                 </td>
                             </tr>
                             <tr>
-                                <td> <label for="DisputeDescription"> Description: </label> </td>
+                                <td> <label for="DisputeDescription"> Description:</label> </td>
                                 <td> <textarea id="DisputeDescription" name="DisputeDescription" placeholder="What is the dispute about?"><?php echo $DisputeDescription ?></textarea> </td>
                             </tr>
                             <tr>
-                                <td> <label for="DisputeEvidence"> Evidence URL: </label> </td>
+                                <td> <label for="DisputeEvidence">Evidence URL: </label> </td>
                                 <td> <input type="text" id="DisputeEvidence" name="DisputeEvidence" for="DisputeEvidence" placeholder="https://... (if there is any)" value="<?php echo $DisputeEvidence ?>">
                                 <p id="DisputeEvidenceError"> <?php echo $DisputeEvidenceError ?> </p> </td>
                             </tr>
@@ -107,10 +116,10 @@ include "../../Controller/ManageDisputesController.php";
                         </div>
                     </form>
 
-                    <p id="DisputeMessage" style="color:green"> <?php echo $DisputeMessage ?> </p>
+                    <p id="DisputeMessage" style="color:green"> <?php echo $DisputeMessage ?></p>
 
                     <div class="list">
-                        <h3> Order Data </h3>
+                        <h3>Order Data </h3>
                         <table>
                             <tr>
                                 <th>Order ID</th>
@@ -120,16 +129,33 @@ include "../../Controller/ManageDisputesController.php";
                                 <th>Evidence</th>
                                 <th>Status</th>
                             </tr>
-                            <?php foreach($orders as $idx => $row): ?>
-                            <tr>
-                                <td><a href="ManageDisputes.php?OrderId=<?php echo urlencode($row["id"]); ?>"><?php echo htmlspecialchars($row["id"]); ?></a></td>
-                                <td><?php echo htmlspecialchars($row["client"]); ?></td>
-                                <td><?php echo htmlspecialchars($row["freelancer"]); ?></td>
-                                <td><?php echo htmlspecialchars($row["category"]); ?></td>
-                                <td><?php echo $row["evidence"] !== "" ? '<a href="' . htmlspecialchars($row["evidence"]) . '" target="_blank">Open</a>' : 'None'; ?></td>
-                                <td id="DisputeStatus<?php echo (int) $idx; ?>" <?php if($row["status"] != "Pending") echo 'style="color:green"' ?>><?php echo htmlspecialchars($row["status"]); ?></td>
-                            </tr>
-                            <?php endforeach; ?>
+                            <?php
+                            for($i = 0; $i < count($orders);$i++)
+                                {
+                                    echo "<tr>";
+                                    echo "<td><a href='ManageDisputes.php?OrderId=" . $orders[$i]["orderId"] . "'>" . $orders[$i]["orderId"] . "</a></td>";
+                                    echo "<td>" . $orders[$i]["client"] . "</td>";
+                                    echo "<td>" . $orders[$i]["freelancer"] . "</td>";
+                                    echo "<td>" . $orders[$i]["category"] . "</td>";
+                                    if($orders[$i]["evidence"] == "")
+                                        {
+                                            echo "<td>None</td>";
+                                        }
+                                    else
+                                        {
+                                            echo "<td><a href='" . $orders[$i]["evidence"] . "' target='_blank'>Open</a></td>";
+                                        }
+                                    if($DisputeStatus[$i] != "Pending")
+                                        {
+                                            echo "<td id='DisputeStatus" . $i . "' style='color:green'>" . $DisputeStatus[$i] . "</td>";
+                                        }
+                                    else
+                                        {
+                                            echo "<td id='DisputeStatus" . $i . "'>" . $DisputeStatus[$i] . "</td>";
+                                        }
+                                    echo "</tr>";
+                                }
+                            ?>
                         </table>
                     </div>
                 </div>
