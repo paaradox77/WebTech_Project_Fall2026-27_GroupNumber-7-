@@ -7,7 +7,7 @@ if(!isset($_SESSION["loged_in"]))
         exit();
     }
 
-require_once __DIR__ . "/../Model/db.php";
+include "../../Model/db.php";
 
 $db = new Database();
 $orders = $db->getOrders();
@@ -17,7 +17,7 @@ function findById($List, $Id)
     $Position = -1;
     for($i = 0; $i < count($List); $i++)
         {
-            if($List[$i]["id"] === $Id)
+            if($List[$i]["orderId"] === $Id)
                 {
                     $Position = $i;
                     break;
@@ -116,7 +116,7 @@ if(isset($_GET["OrderId"]))
         $Position = findById($orders, $_GET["OrderId"]);
         if($Position != -1)
             {
-                $OrderId = $orders[$Position]["id"];
+                $OrderId = $orders[$Position]["orderId"];
                 $ClientName = $orders[$Position]["client"];
                 $FreelancerName = $orders[$Position]["freelancer"];
                 $DisputeCategory = $orders[$Position]["category"];
@@ -155,13 +155,20 @@ if(($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
                     {
                         $Status = "Escalated";
                     }
-                $reviewerId = $_SESSION["moderator_id"] ?? $db->getUserId($_SESSION["username"] ?? "");
-                $db->updateDisputeStatus($OrderId, $Status, $DisputeDecision, $DisputeNotes, $DisputeEvidence, $reviewerId);
-                $orders = $db->getOrders();
+                $Position = findById($orders, $OrderId);
+                if($Position != -1)
+                    {
+                        $db->updateOrderStatus($OrderId, $Status);
+                    }
                 $DisputeMessage = "Decision saved for " . $OrderId . " (a recommendation only)";
             }
     }
 
-$DisputeStatus = array_map(function ($row) { return $row["status"]; }, $orders);
+$orders = $db->getOrders();
+$DisputeStatus = [];
+for($i = 0; $i < count($orders); $i++)
+    {
+        $DisputeStatus[] = $orders[$i]["reviewStatus"];
+    }
 
 ?>
