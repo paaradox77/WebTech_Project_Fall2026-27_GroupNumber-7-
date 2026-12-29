@@ -7,7 +7,7 @@ if(!isset($_SESSION["loged_in"]))
         exit();
     }
 
-require_once __DIR__ . "/../Model/db.php";
+include "../../Model/db.php";
 
 $db = new Database();
 $reports = $db->getReports();
@@ -17,7 +17,7 @@ function findById($List, $Id)
     $Position = -1;
     for($i = 0; $i < count($List); $i++)
         {
-            if($List[$i]["id"] === $Id)
+            if($List[$i]["reportId"] === $Id)
                 {
                     $Position = $i;
                     break;
@@ -89,7 +89,7 @@ if(isset($_GET["ReportId"]))
         $Position = findById($reports, $_GET["ReportId"]);
         if($Position != -1)
             {
-                $ReportId = $reports[$Position]["id"];
+                $ReportId = $reports[$Position]["reportId"];
                 $Reporter = $reports[$Position]["reporter"];
                 $ReportedUser = $reports[$Position]["reportedUser"];
                 $ReportCategory = $reports[$Position]["category"];
@@ -121,13 +121,20 @@ if(($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
                     {
                         $Status = "Escalated";
                     }
-                $reviewerId = $_SESSION["moderator_id"] ?? $db->getUserId($_SESSION["username"] ?? "");
-                $db->updateReportStatus($ReportId, $Status, $ReportDecision, $ReportNotes, $EvidenceUrl, $reviewerId);
-                $reports = $db->getReports();
+                $Position = findById($reports, $ReportId);
+                if($Position != -1)
+                    {
+                        $db->updateReportStatus($ReportId, $Status);
+                    }
                 $ReportMessage = "Decision saved for " . $ReportId . " (a recommendation only)";
             }
     }
 
-$ReportStatus = array_map(function ($row) { return $row["status"]; }, $reports);
+$reports = $db->getReports();
+$ReportStatus = [];
+for($i = 0; $i < count($reports); $i++)
+    {
+        $ReportStatus[] = $reports[$i]["reviewStatus"];
+    }
 
 ?>
