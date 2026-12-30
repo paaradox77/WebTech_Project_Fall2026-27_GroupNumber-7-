@@ -15,7 +15,7 @@ include "../../Controller/ModeratorRegistrationController.php";
         <div class="layout" id="RegisterPage">
 
             <div class="picture"> 
-                <img src="onelink02.jpg" id="RegisterImage" alt="">
+                <img src="onelink02.jpg" id="RegisterImage">
             </div>
 
             <div class="panel">

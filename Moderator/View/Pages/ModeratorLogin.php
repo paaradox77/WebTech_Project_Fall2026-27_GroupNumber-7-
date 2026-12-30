@@ -14,7 +14,7 @@ include "../../Controller/ModeratorLoginController.php";
         <div class="layout" id="LoginPage">
 
             <div class="picture">
-                <img src="onelink.jpg" id="LoginImage" alt="">
+                <img src="onelink.jpg" id="LoginImage">
             </div>
 
             <div class="panel">
