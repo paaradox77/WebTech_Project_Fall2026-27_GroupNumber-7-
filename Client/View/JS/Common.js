@@ -249,20 +249,16 @@ function escapeHTML(value) {
     });
 }
 
-// Older versions saved demo accounts in the browser. The data now lives in MySQL.
+
 try {
     ["sb_freelancers", "sb_projects", "sb_services", "sb_proposals"].forEach(function (key) {
         localStorage.removeItem(key);
     });
 } catch (error) {
-    // Storage can be switched off in the browser; nothing to clean then
-}
 
-// ---------------------------------------------------------------------------
-// AJAX helpers: the pages use these to talk to the PHP controllers (HTML answers)
-// ---------------------------------------------------------------------------
+    }
 
-// Turns {name: "Rahim", age: 5} into "name=Rahim&age=5" (values are made safe for a URL)
+
 function makeQuery(data) {
     var parts = [];
     Object.keys(data).forEach(function (key) {
@@ -271,8 +267,6 @@ function makeQuery(data) {
     return parts.join("&");
 }
 
-// Reads the HTML made by toHtml() in common.php: <ol> is a list,
-// <dl> holds name and value pairs, anything else is text
 function readHtml(element) {
     var child = element.firstElementChild;
     if (!child) return element.textContent;
@@ -284,7 +278,7 @@ function readHtml(element) {
     return result;
 }
 
-// Sends one AJAX request and gives the server's answer to callback(status, result)
+
 function sendRequest(method, url, data, callback) {
     var xhr = new XMLHttpRequest();
     xhr.open(method, url, true);
@@ -305,7 +299,6 @@ function sendRequest(method, url, data, callback) {
     }
 }
 
-// Shows the errors sent by the server ({fieldName: message}) beside the matching inputs
 function showServerErrors(errors, inputs) {
     var firstInvalid = null;
     Object.keys(errors || {}).forEach(function (name) {
@@ -317,7 +310,6 @@ function showServerErrors(errors, inputs) {
     if (firstInvalid && firstInvalid.focus) firstInvalid.focus();
 }
 
-// Shows a red message for a failed action
 function showFailure(target, message) {
     var element = typeof target === "string" ? document.querySelector(target) : target;
     if (!element) return;
@@ -326,12 +318,9 @@ function showFailure(target, message) {
     element.hidden = false;
 }
 
-// ---------------------------------------------------------------------------
-// ClientNav: runs only on the page that has .client-nav-logout
-// ---------------------------------------------------------------------------
 if (document.querySelector(".client-nav-logout")) (function () {
-// Runs on every client page: shows who is logged in, handles Logout,
-// and sends visitors of a protected page to the login page.
+
+
 (function () {
     var controllerPath = "../../Controller/";
     var loginUrl = controllerPath + "ClientLoginController.php";
@@ -364,12 +353,9 @@ if (document.querySelector(".client-nav-logout")) (function () {
 })();
 })();
 
-// ---------------------------------------------------------------------------
-// ClientDashboard: runs only on the page that has #homeTitle
-// ---------------------------------------------------------------------------
 if (document.querySelector("#homeTitle")) (function () {
-// Fills the three numbers on the home page from the existing controllers
-function showCount(url, elementId, pick) {
+
+    function showCount(url, elementId, pick) {
     sendRequest("GET", url, null, function (status, result) {
         if (status === 200) {
             document.getElementById(elementId).textContent = pick(result);
@@ -400,9 +386,6 @@ sendRequest("GET", "../../Controller/ClientLoginController.php", null, function 
 });
 })();
 
-// ---------------------------------------------------------------------------
-// ClientLogin: runs only on the page that has #loginForm
-// ---------------------------------------------------------------------------
 if (document.querySelector("#loginForm")) (function () {
 var loginForm = document.getElementById("loginForm");
 var emailInput = document.getElementById("email");
@@ -431,8 +414,9 @@ if (window.location.search.indexOf("required=1") !== -1) {
     showNote("Please login as a client first.");
 }
 
-// When the page opens: ask the server who is logged in and which email was remembered
-sendRequest("GET", loginUrl, null, function (status, result) {
+
+    sendRequest("GET", loginUrl, null, function (status, result) {
+    
     if (status !== 200) return;
     if (result.rememberedEmail) {
         emailInput.value = result.rememberedEmail;
@@ -508,9 +492,7 @@ loginForm.addEventListener("reset", function () {
 });
 })();
 
-// ---------------------------------------------------------------------------
-// ClientRegistration: runs only on the page that has #registrationForm
-// ---------------------------------------------------------------------------
+
 if (document.querySelector("#registrationForm")) (function () {
 var registrationForm = document.getElementById("registrationForm");
 var fullNameInput = document.getElementById("fullName");
@@ -564,8 +546,8 @@ fields.forEach(function (input) {
     });
 });
 
-// Asks the server whether the email is free when the client leaves the field
-var emailStatus = document.getElementById("emailStatus");
+
+    var emailStatus = document.getElementById("emailStatus");
 
 emailInput.addEventListener("input", function () { emailStatus.textContent = ""; });
 emailInput.addEventListener("change", function () {
@@ -574,7 +556,7 @@ emailInput.addEventListener("change", function () {
     if (!validateEmail(email)) return;
     sendRequest("POST", "../../Controller/ClientRegistrationController.php",
         { action: "checkEmail", email: email }, function (status, result) {
-            // Ignore a late answer for an email that has been changed since
+
             if (status !== 200 || emailInput.value.trim() !== email) return;
             if (result.available) emailStatus.textContent = "This email is available.";
             else showError(emailInput, "This email is already registered.");
@@ -644,9 +626,6 @@ registrationForm.addEventListener("reset", function () {
 });
 })();
 
-// ---------------------------------------------------------------------------
-// PostProject: runs only on the page that has #postProjectForm
-// ---------------------------------------------------------------------------
 if (document.querySelector("#postProjectForm")) (function () {
 var postProjectForm = document.getElementById("postProjectForm");
 var projectTitle = document.getElementById("projectTitle");
@@ -660,13 +639,13 @@ var projectResult = document.getElementById("projectResult");
 var projectsList = document.getElementById("myProjectsList");
 
 var cancelEdit = document.getElementById("cancelEdit");
-var editingId = 0; // 0 = a new project
+var editingId = 0; 
 
 var projectUrl = "../../Controller/PostProjectController.php";
 var csrfToken = "";
 
-// The server reports its errors with these names
-var projectFields = {
+
+    var projectFields = {
     projectTitle: projectTitle,
     category: category,
     description: description,
@@ -699,8 +678,8 @@ function stopEditing() {
     cancelEdit.hidden = true;
 }
 
-// Puts a project from the list back into the form
-function startEditing(project) {
+
+    function startEditing(project) {
     clearProjectErrors();
     editingId = project.id;
     projectTitle.value = project.title;
@@ -759,8 +738,8 @@ function displayMyProjects(projects) {
     });
 }
 
-// The form has "novalidate", so every field needs its own message
-function validateProject() {
+
+    function validateProject() {
     var messages = {};
     var title = projectTitle.value.trim();
     var text = description.value.trim();
@@ -783,8 +762,8 @@ cancelEdit.addEventListener("click", function () {
     clearProjectErrors();
 });
 
-// Asks the server for my projects. A 401 answer means nobody is logged in.
-function loadProjects() {
+
+    function loadProjects() {
     sendRequest("GET", projectUrl, null, function (status, result) {
         if (status === 200) {
             csrfToken = result.csrf;
@@ -836,9 +815,6 @@ publishButton.disabled = true;
 loadProjects();
 })();
 
-// ---------------------------------------------------------------------------
-// HireFreelancer: runs only on the page that has #hireForm
-// ---------------------------------------------------------------------------
 if (document.querySelector("#hireForm")) (function () {
 var hireForm = document.getElementById("hireForm");
 var hireProject = document.getElementById("hireProject");
@@ -859,8 +835,8 @@ var csrfToken = "";
 var clientLoggedIn = false;
 var hireData = { projects: [], freelancers: [], proposals: [], hires: [] };
 
-// Reads everything this page needs from the server in one request
-function loadHireData() {
+
+    function loadHireData() {
     sendRequest("GET", hireUrl, null, function (status, result) {
         if (status === 200) {
             clientLoggedIn = true;
@@ -1023,8 +999,8 @@ function cancelHire(order) {
     });
 }
 
-// Removes the messages beside the fields
-function clearHireErrors() {
+
+    function clearHireErrors() {
     hireFields.concat([hireAgreement]).forEach(function (input) {
         input.classList.remove("input-valid", "input-invalid");
         input.removeAttribute("aria-invalid");
@@ -1105,9 +1081,6 @@ confirmHireButton.disabled = true;
 loadHireData();
 })();
 
-// ---------------------------------------------------------------------------
-// MakePayment: runs only on the page that has #paymentForm
-// ---------------------------------------------------------------------------
 if (document.querySelector("#paymentForm")) (function () {
 var paymentForm = document.getElementById("paymentForm");
 var paymentOrder = document.getElementById("paymentOrder");
@@ -1123,8 +1096,8 @@ var csrfToken = "";
 var payableOrders = [];
 var paymentFields = [paymentOrder, paymentMethod, mobilePaymentNumber];
 
-// "Pay Now" on the Hire page opens this page as MakePayment.php?order=5
-var requestedOrder = new URLSearchParams(window.location.search).get("order");
+
+    var requestedOrder = new URLSearchParams(window.location.search).get("order");
 
 function displayHistory(transactions) {
     var list = document.getElementById("paymentHistory");
@@ -1143,8 +1116,8 @@ function displayHistory(transactions) {
     });
 }
 
-// Asks the server for my orders that still need a payment
-function loadPaymentOrders() {
+
+    function loadPaymentOrders() {
     sendRequest("GET", paymentUrl, null, function (status, result) {
         if (status === 200) {
             csrfToken = result.csrf;
@@ -1220,8 +1193,8 @@ paymentForm.addEventListener("submit", function (event) {
     clearPaymentErrors();
     if (!validatePaymentFields()) return;
 
-    // The amount is not sent: the server takes it from the order in the database
-    sendRequest("POST", paymentUrl, {
+
+        sendRequest("POST", paymentUrl, {
         csrf: csrfToken,
         orderId: paymentOrder.value,
         method: paymentMethod.value,
