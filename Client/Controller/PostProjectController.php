@@ -1,9 +1,5 @@
 <?php
-// GET  : the logged in client's own projects
-// POST : publish a new project, or action=update / action=delete on an Open project
 require_once __DIR__ . "/common.php";
-
-// The choices offered by PostProject.php. Add a value here when the page gets a new option.
 $allowedCategories = ["UI/UX Design", "Web Development", "Digital Marketing"];
 $allowedSkills = ["HTML/CSS", "JavaScript", "Figma"];
 
@@ -27,7 +23,6 @@ if($Action != "" && $Action != "update" && $Action != "delete")
         sendHtml(400, ["ok" => false, "error" => "Unknown action."]);
     }
 
-// Only my own Open project can be changed or removed
 if($Action != "" && !$db->findOpenProject($ProjectId, $client["id"]))
     {
         sendHtml(404, ["ok" => false, "error" => "Only your own open projects can be changed."]);
@@ -35,7 +30,6 @@ if($Action != "" && !$db->findOpenProject($ProjectId, $client["id"]))
 
 if($Action == "delete")
     {
-        // A project with proposals or old orders is closed, so no records are lost
         if($db->projectHasRecords($ProjectId))
             {
                 $db->closeProject($ProjectId, $client["id"]);
@@ -81,7 +75,6 @@ else if(textLength($Description) < 10 || textLength($Description) > 2000)
         $errors["description"] = "Description must be 10 to 2000 characters.";
     }
 
-// skills arrive as one text: "HTML/CSS,Figma"
 $skills = [];
 if($SkillsText != "")
     {
