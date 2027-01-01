@@ -1,6 +1,4 @@
 <?php
-// GET  : my orders that are still waiting for payment
-// POST : pay one order (simulated bKash / Nagad payment)
 require_once __DIR__ . "/common.php";
 
 $allowedMethods = ["bKash", "Nagad"];
@@ -48,8 +46,6 @@ if(count($errors) > 0)
     {
         sendHtml(400, ["ok" => false, "errors" => $errors]);
     }
-
-// Mark the order paid and save the transaction together
 $db->begin();
 
 if(!$db->markOrderPaid($order["id"], $client["id"]) ||
