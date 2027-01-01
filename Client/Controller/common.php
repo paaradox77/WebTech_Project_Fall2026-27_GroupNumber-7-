@@ -162,7 +162,6 @@ function validatePassword($Password)
     return "";
 }
 
-// A whole number of at least 1 (budget, price). Returns "" or the message.
 function validateMoney($Value, $FieldName)
 {
     if($Value == "")
@@ -176,7 +175,6 @@ function validateMoney($Value, $FieldName)
     return "";
 }
 
-// A real date written as YYYY-MM-DD. $mustBeAfterToday: true = tomorrow or later.
 function validateFutureDate($Value, $mustBeAfterToday)
 {
     if($Value == "")
