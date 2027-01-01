@@ -22,8 +22,6 @@ $MobileNumber = trim(postText("mobileNumber"));
 
 $errors = [];
 
-// The order must be mine and unpaid. The amount comes from the database,
-// never from the browser.
 $order = $db->findPayableOrder($OrderId, $client["id"]);
 if(!$order)
     {
