@@ -41,7 +41,7 @@ $Agreement = (postText("agreement")) == "1";
 
 $errors = [];
 
-// The project must be mine and still Open
+
 $project = $db->findOpenProject($ProjectId, $client["id"]);
 if(!$project)
     {
