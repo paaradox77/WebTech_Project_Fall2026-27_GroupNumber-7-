@@ -1,6 +1,4 @@
 <?php
-// GET  : everything the Hire page needs (open projects, freelancers, proposals, my hires)
-// POST : hire a freelancer for one of my open projects, or action=cancel an unpaid hire
 require_once __DIR__ . "/common.php";
 
 $method = onlyMethods(["GET", "POST"]);
@@ -74,8 +72,6 @@ if(count($errors) > 0)
 
 $proposalId = $db->findProposal($ProjectId, $FreelancerId);
 
-// The three writes are one transaction: after an error nothing is half saved
-// (MySQL rolls an unfinished transaction back when the connection closes)
 $db->begin();
 
 if(!$db->hireOnProject($ProjectId, $client["id"], $FreelancerId))
